@@ -1,0 +1,3 @@
+trivial baseline (predict 1 at measured cells): valid IoU 0.8873
+fcn_4ch: valid IoU 0.8442 | mean p at measured cells 0.927, at unmeasured 0.006 | AUC(measured vs not) 0.995
+fcn_3ch: valid IoU 0.8634 | mean p at measured cells 0.931, at unmeasured 0.002 | AUC(measured vs not) 0.996

@@ -1,0 +1,384 @@
+<meta charset="utf-8">
+<title>Feature and Location Impact</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: long-form engineering report, sticky contents rail on desktop, single column on phones.
+   Palette: cool silicon greys biased to indigo; indigo = model/decision, amber = spec risk, teal = yield gain. */
+:root{
+  --bg:#f5f6f9; --surface:#ffffff; --sunk:#eceef4; --fg:#151a24; --muted:#5a6377; --line:#d9dce6;
+  --accent:#3542b8; --accent-soft:#e4e6fa; --amber:#b86e00; --amber-soft:#fbefdc; --teal:#0f7b6c; --teal-soft:#dcf2ee;
+  --font-body:"IBM Plex Sans","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-display:"Space Grotesk","IBM Plex Sans","IBM Plex Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1219; --surface:#171b25; --sunk:#1e2330; --fg:#e7e9f0; --muted:#9aa2b5; --line:#2b3142;
+  --accent:#8f9bff; --accent-soft:#252b52; --amber:#f0a540; --amber-soft:#3a2a12; --teal:#4cc9b4; --teal-soft:#13302b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1219; --surface:#171b25; --sunk:#1e2330; --fg:#e7e9f0; --muted:#9aa2b5; --line:#2b3142;
+  --accent:#8f9bff; --accent-soft:#252b52; --amber:#f0a540; --amber-soft:#3a2a12; --teal:#4cc9b4; --teal-soft:#13302b; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}.toc{display:none}}
+.toc{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-top:40px;font-size:13px}
+.toc b{display:block;font-family:var(--font-display);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:4px 0 4px 10px;border-left:2px solid var(--line)}
+.toc a:hover,.toc a:focus-visible{color:var(--accent);border-left-color:var(--accent);outline:none}
+.toc a.sub{padding-left:22px;font-size:12px}
+main{min-width:0}
+header.hero{padding:48px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,4.4vw,44px);line-height:1.18;margin:10px 0 14px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-family:var(--font-display);font-weight:600;font-size:clamp(22px,2.8vw,28px);line-height:1.3;margin:0 0 12px;text-wrap:balance}
+h3{font-size:18px;font-weight:600;margin:28px 0 8px;text-wrap:balance}
+p{margin:0 0 12px;max-width:72ch}
+.lede{font-size:18px;color:var(--muted);max-width:68ch}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-top:16px}
+section{padding:44px 0 8px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:none}
+.secnum{font-family:var(--font-mono);font-size:12px;color:var(--muted);letter-spacing:.05em}
+code,.mono{font-family:var(--font-mono);font-size:.88em}
+code{background:var(--sunk);padding:1px 5px;border-radius:4px}
+a{color:var(--accent)}
+ul{padding-left:20px;margin:0 0 12px;max-width:72ch}
+li{margin:4px 0}
+.refs{font-size:14px;max-width:80ch}
+.refs li{margin:8px 0;line-height:1.6}
+
+.findings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:20px 0 8px}
+.finding{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.finding .k{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.finding .v{font-weight:600;line-height:1.45}
+.finding .d{font-size:14px;color:var(--muted);line-height:1.55}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:11px;padding:1px 7px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.tag.good{background:var(--teal-soft);color:var(--teal)}
+.tag.info{background:var(--accent-soft);color:var(--accent)}
+
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:20px 0}
+.flow .st{flex:1 1 150px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.flow .st.new{border-color:var(--accent);background:var(--accent-soft)}
+.flow .st b{display:block;font-family:var(--font-display);font-size:15px}
+.flow .st span{font-size:13px;color:var(--muted);line-height:1.5;display:block}
+.flow .arrow{align-self:center;color:var(--muted);font-family:var(--font-mono)}
+@media (max-width:640px){.flow .arrow{display:none}}
+
+.callout{border-left:3px solid var(--amber);background:var(--amber-soft);padding:12px 16px;border-radius:0 6px 6px 0;margin:16px 0;max-width:76ch}
+.callout.info{border-left-color:var(--accent);background:var(--accent-soft)}
+.callout.good{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout p:last-child{margin-bottom:0}
+.callout b{color:var(--fg)}
+
+.math{font-family:var(--font-mono);font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:12px 0 16px;overflow-x:auto;white-space:pre;line-height:1.75}
+.math .c{color:var(--muted)}
+
+.tablewrap{overflow-x:auto;margin:12px 0 18px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;font-weight:600;color:var(--muted);background:var(--sunk);letter-spacing:.02em}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-family:var(--font-mono);font-size:13px}
+td.wrap{white-space:normal;min-width:220px}
+tr.hl td{background:var(--accent-soft)}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+@media (max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 10px 6px;min-width:0}
+.fig .cap{font-size:12.5px;color:var(--muted);padding:4px 4px 2px;line-height:1.5}
+.fig .ttl{font-size:13px;font-weight:600;padding:2px 4px 0}
+.plot{width:100%;height:300px}
+.plot.sq{height:auto;aspect-ratio:1/1;max-width:100%}
+.plot.tall{height:340px}
+
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--sunk);padding:4px;border-radius:8px;margin:8px 0}
+.seg button{font:inherit;font-size:13px;border:none;background:transparent;color:var(--muted);padding:6px 12px;border-radius:6px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+.problem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 16px;font-size:14.5px;margin:10px 0 18px;max-width:80ch}
+.problem dt{color:var(--muted);font-family:var(--font-mono);font-size:12px;padding-top:3px}
+.problem dd{margin:0}
+@media (max-width:640px){.problem{grid-template-columns:minmax(0,1fr)}.problem dt{padding-top:8px}}
+.foot{font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+figure.fig{margin:16px 0}
+.figimg{width:100%;height:auto;display:block;border-radius:4px;background:#fff}
+.figwide{overflow-x:auto}.figwide img{min-width:760px}
+figcaption .cap{max-width:none}
+.langswitch{font-family:var(--font-mono);font-size:12px;margin-top:10px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:14px 0}
+.kv div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kv b{display:block;font-family:var(--font-display);font-size:22px;font-variant-numeric:tabular-nums}
+.kv span{font-size:12.5px;color:var(--muted)}
+</style>
+
+
+<div class="shell">
+<nav class="toc" aria-label="Contents"><b>Contents</b>
+<a href="#summary">Summary</a>
+<a href="#data">Random-size virtual wafers</a>
+<a href="#model">What the FCN learned</a>
+<a href="#original">Original definitions</a>
+<a href="#upgraded">Upgraded definitions</a>
+<a href="#bench">Is occlusion meaningful?</a>
+<a href="#deep">Diagnostics</a>
+<a href="#retrain">Retraining on a dense target</a>
+<a href="#final">Final SHAP-pipe results</a>
+<a href="#limits">Limits and next steps</a>
+<a href="#repro">Reproduction</a>
+</nav>
+<main>
+<header class="hero">
+  <div class="eyebrow">Capstone 2026 · Attribution study</div>
+  <h1>Feature Impact and Location Impact, made rigorous</h1>
+  <p class="lede">The capstone defined Feature Impact I(c) and Location Impact (i*, j*) with occlusion: set one input channel to zero and read how the predicted defect map changes. This study rebuilds that pipeline on 1,000 randomly sized virtual wafers, tests occlusion against four stronger attribution methods using the recovered ground truth, and reports both impacts with the method that wins.</p>
+  <div class="meta"><span>Data · ELWVB wafer_site_data.csv</span><span>1,000 virtual wafers, 20–200 points each</span><span>Model · FCN (3×conv3×3)</span><span>2026-11-29</span></div>
+</header>
+
+<section id="summary">
+  <div class="secnum">00</div>
+  <h2>Summary</h2>
+  <div class="kv">
+    <div><b>+0.98</b><span>thickness effect by SHAP-pipe after retraining (true +1.00)</span></div>
+    <div><b>-1.95</b><span>hotspot effect after retraining (true −2.50)</span></div>
+    <div><b>+0.95</b><span>correlation of the thickness location profile with the true tilt (was +0.17)</span></div>
+    <div><b>0.577 / 0.584</b><span>label AUC of the retrained model vs the best achievable with the true p</span></div>
+  </div>
+  <div class="findings">
+    <div class="finding"><span class="k">Verdict on occlusion</span><span class="v">Partly meaningful, not reliable</span><span class="d">It gets the signs of thickness and hotspot right. But it compares against an input that never occurs (zero is 4.4–6.2 SD away for thickness and cd), ranks the causes against the truth with τ = -0.33, gives no uncertainty, and its single-wafer argmax lands on a different cell on 72%–88% of wafers.</span></div>
+    <div class="finding"><span class="k">Best method</span><span class="v">SHAP-pipe: interventional Shapley on Kriging∘CNN</span><span class="d">Ranks first across six ground-truth criteria, has correct signs in both models, and splits the output change exactly across channels. After temperature calibration the hotspot effect is -2.38 logit per unit (true −2.50).</span></div>
+    <div class="finding"><span class="k">Ceiling</span><span class="v">The model mostly predicts where we measured</span><span class="d">Labels exist only at measured cells, and Kriging leaves a small jump at each measured cell. The FCN finds those cells, so every attribution method stays below 0.2 faithfulness to the true per-cell effects.</span></div>
+    <div class="finding"><span class="k">Fix</span><span class="v">Retraining on a dense target removes the ceiling</span><span class="d">With the failure labels kriged into a field defined at every cell, the model stops finding the mask (AUC 0.52). SHAP-pipe then recovers the thickness effect almost exactly (+0.98 vs +1.00) and its location profile (+0.95). The well-designed methods (OCC-mean, IG, SHAP-pipe) now agree closely; occlusion with zero still distorts effect sizes.</span></div>
+  </div>
+</section>
+
+<section id="data">
+  <div class="secnum">01</div>
+  <h2>Random-size virtual wafers</h2>
+  <p>The capstone shuffled the 40,000 sites once and cut them into 1,000 blocks of 40, so the virtual wafers partition a single grid. Here every virtual wafer first draws its own size n from 20 to 200 and then samples n distinct sites independently. Wafers differ in density and in which sites they see, and the same site can appear on several wafers.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Scheme</th><th class="num">Points per wafer</th><th class="num">Measured cells (of 900)</th><th class="num">Label = 1 among measured</th><th>Construction</th></tr></thead>
+    <tbody>
+      <tr><td>fixed40 (original)</td><td class="num">40</td><td class="num">39.2</td><td class="num">0.893</td><td class="wrap">One shuffle cut into 1,000 blocks of 40</td></tr>
+      <tr class="hl"><td>random (this study)</td><td class="num">20–200 (mean 110.6)</td><td class="num">102.8</td><td class="num">0.887</td><td class="wrap">n ~ U{{20…200}}, then n sites sampled independently per wafer</td></tr>
+    </tbody></table></div>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/00_gallery_points.png" alt="" loading="lazy"></div><figcaption><div class="cap">Twelve of the 1,000 virtual wafers, ordered by point count. Red dots are sites with failure = 1, blue squares failure = 0, green stars hotspots.</div><div class="cap"><b>How to read.</b> Each title gives the point count, the share of failure = 1 and the number of hotspots. About 2% of sites are hotspots, so a small wafer may have none (wafer 772). Failure = 1 dominates every wafer at 85–94%, the same imbalance the capstone reported.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/00_gallery_kriged.png" alt="" loading="lazy"></div><figcaption><div class="cap">The same wafers after Kriging, thickness channel. White dots mark measured cells, green stars hotspots.</div><div class="cap"><b>How to read.</b> Even with 20 points the top-to-bottom thickness tilt (0.30 → 0.70) is visible. More points add local detail but also more small bumps at measured cells, which matters later. Hotspots leave no trace on the thickness map, because hotspot and thickness are independent in this data.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/01_sampling.png" alt="" loading="lazy"></div><figcaption><div class="cap">Three example wafers, the size distribution, measured cells per wafer for both schemes, and the measurement probability by grid row.</div><div class="cap"><b>How to read.</b> The size histogram is roughly flat between 20 and 200. fixed40 gives about 39 measured cells on every wafer, the random scheme spreads from about 20 to 185. Measurement probability is flat across rows apart from a sawtooth caused by binning 200 coordinates into 30 cells, so there is no location bias.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/02_pipeline.png" alt="" loading="lazy"></div><figcaption><div class="cap">One wafer through the capstone preprocessing.</div><div class="cap"><b>How to read.</b> ① raw points, ② cell averages on the 30×30 grid with empty cells left blank, ③ ordinary Kriging per channel with the original values written back at measured cells, ④ the label map, defined only where something was measured, ⑤ the measured-cell mask. ④ and ⑤ look almost identical because about 89% of measured cells have label 1.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/03_population.png" alt="" loading="lazy"></div><figcaption><div class="cap">Top: ground-truth 200×200 fields. Bottom: the average kriged map over 1,000 virtual wafers.</div><div class="cap"><b>How to read.</b> Averaging recovers the thickness tilt and the cd pattern, so the pipeline is faithful on average. It also shows the limitation: every virtual wafer is a sample of the same physical wafer, so there is no wafer-to-wafer process variation.</div></figcaption></figure>
+</section>
+
+<section id="model">
+  <div class="secnum">02</div>
+  <h2>What the FCN learned</h2>
+  <p>Before explaining a model, we check what it actually uses. Attribution methods explain the model, so if the model relies on an artefact the explanations will too.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Model</th><th class="num">IoU · fixed40</th><th class="num">AUC measured vs not · fixed40</th><th class="num">IoU · random</th><th class="num">AUC measured vs not · random</th></tr></thead>
+    <tbody>
+      <tr><td>Reported in the capstone (FCN, 4 channels)</td><td class="num">0.817</td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>
+      <tr class="hl"><td><b>Trivial: predict 1 at every measured cell</b></td><td class="num"><b>0.894</b></td><td class="num">–</td><td class="num"><b>0.887</b></td><td class="num">–</td></tr>
+      <tr><td>FCN, 4 channels (with E_sum)</td><td class="num">0.827</td><td class="num">0.986</td><td class="num">0.844</td><td class="num">0.995</td></tr>
+      <tr><td>FCN, 3 channels (E_sum removed)</td><td class="num">0.871</td><td class="num">0.992</td><td class="num">0.863</td><td class="num">0.996</td></tr>
+    </tbody></table></div>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/16_spike.png" alt="" loading="lazy"></div><figcaption><div class="cap">Why the FCN can find the measured cells.</div><div class="cap"><b>How to read.</b> Left: along one grid row the kriged surface is smooth between measurements, and the measured cells (red) sit on kinks or jumps because their original values are written back. Right: the jump size, |value − 3×3 local mean| in SD units, is 7–12 times larger at measured cells in every channel. A 3×3 convolution can detect this directly.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/04_artifact.png" alt="" loading="lazy"></div><figcaption><div class="cap">Label, measured-cell mask and FCN prediction for three validation wafers of different sizes.</div><div class="cap"><b>How to read.</b> The prediction (right) reproduces the mask (middle) almost cell for cell. Unmeasured cells get probabilities near 0, measured cells near 1. The few cells with label 0 are mostly missed.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/12_calibration.png" alt="" loading="lazy"></div><figcaption><div class="cap">Calibration of the predicted probabilities on measured cells before and after temperature scaling, and the probability histogram for measured vs unmeasured cells.</div><div class="cap"><b>How to read.</b> A well-calibrated model would follow the dashed diagonal. Here cells predicted at 0.1 still have 65–80% label 1, so the model separates labels poorly among measured cells. Temperature scaling (T = 1.86 and 2.00) softens over-confident logits, which we need to read effects in logit units, but it cannot add discrimination. The histogram on the right shows the job the model actually does: unmeasured cells pile up at 0, measured cells at 1.</div></figcaption></figure>
+  <div class="callout"><p><b>Why this matters for attribution.</b> If the model mainly encodes where measurements were taken, no attribution method can recover the process effects well. The benchmark below therefore compares methods against each other on the same model. Absolute faithfulness stays low for all of them, and that ceiling comes from the task, not from the methods.</p></div>
+</section>
+
+<section id="original">
+  <div class="secnum">03</div>
+  <h2>The original definitions and what goes wrong</h2>
+  <div class="math">I_c(s)      = P_base(s) − P(x with channel c := 0)(s)        <span class="c">// one wafer, probability scale</span>
+I(c)        = (1/HW) Σ_s I_c(s)
+(i*, j*)    = argmax_s I_c(s)</div>
+  <ol>
+    <li><b>Arbitrary, out-of-distribution baseline.</b> Zero is far outside the observed cd, thickness and E_sum, but it is the typical value of hotspot_sum. I(c) partly measures how far zero is from the data, and hotspot gets almost no impact by construction.</li>
+    <li><b>Probability scale.</b> Near p ≈ 0.9 the sigmoid is flat, so equal changes in evidence produce unequal changes in I_c.</li>
+    <li><b>No interactions.</b> Removing one channel at a time ignores how channels share credit.</li>
+    <li><b>One wafer, no uncertainty.</b> The capstone reported wafer 150 only, and the argmax is one noisy pixel.</li>
+  </ol>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/10_baseline.png" alt="" loading="lazy"></div><figcaption><div class="cap">Distribution of each channel at measured cells, with the occlusion baseline (0) and the population mean.</div><div class="cap"><b>How to read.</b> The red line is the value occlusion substitutes. For cd and E_sum it lies more than 6 SD from the data, for thickness more than 4 SD. For hotspot_sum it sits on the tallest bar, so "removing" hotspot changes almost nothing for most cells.</div></figcaption></figure>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Channel</th><th class="num">|0 − mean| / SD</th><th class="num">I(c) one wafer · 4ch</th><th class="num">I(c) one wafer · 3ch</th><th class="num">I(c) wafer avg · 3ch, fixed40</th><th class="num">Wafers with a unique argmax cell · 4ch</th></tr></thead>
+    <tbody><tr><td>cd_mean</td><td class='num'>6.2</td><td class='num'>+0.0126</td><td class='num'>+0.0064</td><td class='num'>+0.0027</td><td class='num'>83%</td></tr>
+<tr><td>thickness_mean</td><td class='num'>4.4</td><td class='num'>+0.0200</td><td class='num'>+0.0009</td><td class='num'>-0.0205</td><td class='num'>84%</td></tr>
+<tr><td>hotspot_sum</td><td class='num'>0.2</td><td class='num'>-0.0012</td><td class='num'>+0.0003</td><td class='num'>-0.0002</td><td class='num'>76%</td></tr>
+<tr><td>E_sum</td><td class='num'>6.2</td><td class='num'>+0.0669</td><td class='num'></td><td class='num'></td><td class='num'>88%</td></tr></tbody></table></div>
+  <p class="foot">With E_sum the capstone ranking reproduces (E_sum > thickness > cd > hotspot). Without E_sum on the fixed40 data, the wafer-averaged thickness impact turns negative although the true effect is positive.</p>
+</section>
+
+<section id="upgraded">
+  <div class="secnum">04</div>
+  <h2>Upgraded definitions</h2>
+  <p>Every candidate method produces a per-cell, per-channel contribution φ_c(s) on the logit scale g = logit P. Feature Impact and Location Impact are then defined from φ in the same way, so methods differ only in how φ is computed.</p>
+  <h3>Attribution φ_c(s): interventional Shapley on the pipeline</h3>
+  <div class="math">G(r)   = CNN( Kriging(r) )             <span class="c">// model = Kriging∘CNN, input r = raw values at measured cells</span>
+v_s(S) = E_r'[ G(r_S, r'_S̄)(s) ]       <span class="c">// channels outside S: resampled raw values at the SAME locations, re-kriged</span>
+φ_c(s) = Σ_(S ⊆ C∖c)  |S|!(|C|−|S|−1)!/|C|! · [ v_s(S∪c) − v_s(S) ]      <span class="c">// exact over all 2^|C| coalitions</span>
+<span class="c">efficiency:  Σ_c φ_c(s) = G(r)(s) − E_r'[G(r')(s)]</span></div>
+  <p>Keeping measurement locations fixed is the key design choice. Swapping in another wafer’s kriged map (SHAP-map) moves the measured-cell jumps, and the attribution then mostly reflects that move.</p>
+  <h3>Feature Impact</h3>
+  <div class="math">FI(c)    = E_wafer [ mean_(s measured) |φ_c(s)| ]                         <span class="c">// magnitude</span>
+β̂_c      = Σ φ_c(s)·Δx_c(s) / Σ Δx_c(s)² ,   Δx_c = x_c − E[x_c]            <span class="c">// direction, logit per unit</span>
+β̂_c^cal  = β̂_c / T                                                            <span class="c">// T: temperature fitted on training cells</span>
+CI       = wafer bootstrap, 300 resamples, percentile 95%</div>
+  <p>FI says how much a channel moves the prediction. β̂ says in which direction and by how much per unit. β̂ is the quantity an engineer acts on, and it can be compared directly with the true coefficient.</p>
+  <h3>Location Impact</h3>
+  <div class="math">L_c(s)  = E_wafer [ φ_c(s) | s measured ]
+band    = L_c(s) ± q·SE(s),   q = 95% quantile of max_s |L*_c(s) − L_c(s)| / SE(s)     <span class="c">// simultaneous, bootstrap</span>
+R_c     = { s : band excludes 0 }                                                    <span class="c">// replaces the single argmax</span></div>
+  <p>The simultaneous band bounds the chance of naming any wrong cell across the whole map at 5%, so R_c is a region you can defend, unlike a single maximum pixel.</p>
+</section>
+
+<section id="bench">
+  <div class="secnum">05</div>
+  <h2>Is occlusion meaningful? Ground-truth benchmark</h2>
+  <p>The data generator was recovered earlier (R² = 0.998): logit p = 1.884 − 1.785·cd + 1.0·thickness − 2.5·hotspot − 0.463·r². So the true per-cell contribution of each channel is T_c(s) = β_c (x_c(s) − E x_c), and any attribution can be scored against it. Five methods were scored on 120 validation wafers.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Method</th><th>Definition</th></tr></thead>
+    <tbody>
+      <tr><td>OCC-0</td><td class="wrap">Capstone definition: channel := 0, probability scale</td></tr>
+      <tr><td>OCC-mean</td><td class="wrap">Channel := its population mean, logit scale</td></tr>
+      <tr><td>IG</td><td class="wrap">Integrated Gradients from the channel-mean map, 32 steps, split by channel with Jacobian-vector products (completeness holds)</td></tr>
+      <tr><td>SHAP-map</td><td class="wrap">Exact interventional Shapley, absent channels replaced by other wafers’ kriged maps</td></tr>
+      <tr class="hl"><td>SHAP-pipe</td><td class="wrap">Exact interventional Shapley on Kriging∘CNN, resampled raw values at the same locations</td></tr>
+    </tbody></table></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Criterion</th><th>What it checks</th></tr></thead>
+    <tbody>
+      <tr><td>Local faithfulness</td><td class="wrap">Spearman ρ between φ_c(s) and T_c(s) within each wafer, averaged → Location Impact quality</td></tr>
+      <tr><td>Calibrated direction</td><td class="wrap">β̂_c / T against the true β_c, and whether thickness (+) and hotspot (−) get the right sign → Feature Impact quality</td></tr>
+      <tr><td>Ranking τ</td><td class="wrap">Kendall τ between E|φ_c| and E|T_c| across channels</td></tr>
+      <tr><td>y-profile</td><td class="wrap">Correlation of the row-mean thickness attribution with the true tilt</td></tr>
+      <tr><td>Sanity check</td><td class="wrap">|ρ| between attributions from the trained model and a weight-randomised model (Adebayo et al., 2018). Lower means the attribution really depends on what the model learned.</td></tr>
+    </tbody></table></div>
+  <h3>Leak-free model (3 channels)</h3>
+  <div class="tablewrap"><table><thead><tr><th>Method</th><th class='num'>Faith · thk</th><th class='num'>Faith · hot</th><th class='num'>β̂ thk (true +1)</th><th class='num'>β̂ hot (true −2.5)</th><th class='num'>Signs</th><th class='num'>τ</th><th class='num'>y-profile</th><th class='num'>Sanity</th><th class='num'>Mean rank</th></tr></thead><tbody><tr><td><b>OCC-0</b></td><td class='num'>+0.097</td><td class='num'>+0.153</td><td class='num'>+0.25 prob.</td><td class='num'>-0.47 prob.</td><td class='num'>2/2</td><td class='num'>-0.33</td><td class='num'>+0.52</td><td class='num'>0.13</td><td class='num'><b>3.58</b></td></tr>
+<tr><td><b>OCC-mean</b></td><td class='num'>+0.083</td><td class='num'>+0.149</td><td class='num'>+0.13</td><td class='num'>-2.34</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.02</td><td class='num'>0.13</td><td class='num'><b>3.42</b></td></tr>
+<tr><td><b>IG</b></td><td class='num'>+0.051</td><td class='num'>-0.095</td><td class='num'>+1.47</td><td class='num'>+1.90</td><td class='num'>1/2</td><td class='num'>-0.33</td><td class='num'>+0.57</td><td class='num'>0.14</td><td class='num'><b>2.33</b></td></tr>
+<tr><td><b>SHAP-map</b></td><td class='num'>-0.064</td><td class='num'>+0.078</td><td class='num'>-0.37</td><td class='num'>-1.27</td><td class='num'>1/2</td><td class='num'>-1.00</td><td class='num'>-0.36</td><td class='num'>0.09</td><td class='num'><b>1.92</b></td></tr>
+<tr class="hl"><td><b>SHAP-pipe</b></td><td class='num'>+0.046</td><td class='num'>+0.171</td><td class='num'>+0.41</td><td class='num'>-2.38</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.17</td><td class='num'>0.13</td><td class='num'><b>3.75</b></td></tr></tbody></table></div>
+  <h3>Original model (4 channels, with E_sum)</h3>
+  <div class="tablewrap"><table><thead><tr><th>Method</th><th class='num'>Faith · thk</th><th class='num'>Faith · hot</th><th class='num'>β̂ thk (true +1)</th><th class='num'>β̂ hot (true −2.5)</th><th class='num'>Signs</th><th class='num'>τ</th><th class='num'>y-profile</th><th class='num'>Sanity</th><th class='num'>Mean rank</th></tr></thead><tbody><tr><td><b>OCC-0</b></td><td class='num'>+0.195</td><td class='num'>+0.035</td><td class='num'>+0.66 prob.</td><td class='num'>-0.19 prob.</td><td class='num'>2/2</td><td class='num'>-0.33</td><td class='num'>+0.45</td><td class='num'>0.12</td><td class='num'><b>2.92</b></td></tr>
+<tr><td><b>OCC-mean</b></td><td class='num'>-0.065</td><td class='num'>+0.049</td><td class='num'>-0.19</td><td class='num'>-0.46</td><td class='num'>1/2</td><td class='num'>+0.33</td><td class='num'>-0.11</td><td class='num'>0.17</td><td class='num'><b>1.92</b></td></tr>
+<tr><td><b>IG</b></td><td class='num'>+0.128</td><td class='num'>+0.165</td><td class='num'>+3.13</td><td class='num'>-8.39</td><td class='num'>2/2</td><td class='num'>-0.33</td><td class='num'>+0.48</td><td class='num'>0.13</td><td class='num'><b>3.08</b></td></tr>
+<tr><td><b>SHAP-map</b></td><td class='num'>+0.112</td><td class='num'>+0.011</td><td class='num'>+1.41</td><td class='num'>-0.10</td><td class='num'>2/2</td><td class='num'>-0.33</td><td class='num'>+0.56</td><td class='num'>0.11</td><td class='num'><b>2.92</b></td></tr>
+<tr class="hl"><td><b>SHAP-pipe</b></td><td class='num'>+0.134</td><td class='num'>+0.094</td><td class='num'>+1.44</td><td class='num'>-0.98</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.56</td><td class='num'>0.10</td><td class='num'><b>4.17</b></td></tr></tbody></table></div>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/15_rankheat.png" alt="" loading="lazy"></div><figcaption><div class="cap">Scorecard: rank of each method on each criterion for both models (5 = best). Mean rank in brackets.</div><div class="cap"><b>How to read.</b> Read a row to see where a method is strong. SHAP-pipe leads in the 4-channel model and is first or second on hotspot faithfulness and sign correctness in the 3-channel model. OCC-0 is strong on thickness faithfulness and the y-profile, weak on ranking. SHAP-map comes last because moving whole kriged maps breaks the measured-cell structure.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/06_bench_fcn_3ch.png" alt="" loading="lazy"></div><figcaption><div class="cap">Benchmark detail for the 3-channel model: faithfulness with 95% intervals, y-profile correlation, sanity check.</div><div class="cap"><b>How to read.</b> Error bars are wafer-bootstrap intervals, so bars that do not overlap are reliably different. On hotspot, SHAP-pipe, OCC-0 and OCC-mean overlap and sit clearly above SHAP-map and IG, which is negative. All sanity values are low (≤ 0.14), so every method does depend on the trained weights.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/06_bench_fcn_4ch.png" alt="" loading="lazy"></div><figcaption><div class="cap">The same benchmark on the 4-channel model.</div><div class="cap"><b>How to read.</b> With E_sum in the input, thickness faithfulness rises for most methods, and SHAP-pipe has the lowest sanity value (0.10), the strongest sign that it explains the trained model rather than the input structure.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/07_slopes_fcn_3ch.png" alt="" loading="lazy"></div><figcaption><div class="cap">Calibrated direction estimates β̂/T against the true coefficients (red dashed line), 3-channel model.</div><div class="cap"><b>How to read.</b> A good method puts its bar near the red line. For hotspot, OCC-mean (−2.34) and SHAP-pipe (−2.38) nearly reach −2.5 while IG has the wrong sign. For thickness all methods underestimate +1. OCC-0 is on the probability scale, so only its sign can be compared.</div></figcaption></figure>
+  <div class="callout good"><p><b>Verdict.</b> SHAP-pipe has the best mean rank (3.96), followed by the original occlusion (3.25). Occlusion is not meaningless: it recovers the signs and tracks the thickness tilt in this run. It loses on calibrated effect size, ranking, reproducibility and uncertainty. SHAP-pipe is the only method with correct signs in both models together with an exact additive decomposition, so it is used for the final impacts.</p></div>
+</section>
+
+<section id="deep">
+  <div class="secnum">06</div>
+  <h2>Diagnostics</h2>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/11_scatter_fcn_3ch.png" alt="" loading="lazy"></div><figcaption><div class="cap">Every measured cell of the 120 validation wafers: attribution φ against the true contribution, by method. Top row thickness, bottom row hotspot.</div><div class="cap"><b>How to read.</b> A perfect method would put all points on a rising line. For hotspot, most cells have true contribution 0 (no hotspot) and form the vertical stripe, and cells with real hotspots fan out to the lower left. SHAP-pipe and the two occlusions place those cells on a clear diagonal, IG does not. For thickness every panel is a horizontal cloud: no method finds a per-cell thickness signal, because the model does not use one.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/08_maps_fcn_3ch.png" alt="" loading="lazy"></div><figcaption><div class="cap">One validation wafer: true per-cell contribution (left column) and each method’s attribution at measured cells.</div><div class="cap"><b>How to read.</b> The true thickness map is red at the top and blue at the bottom (the tilt). No method reproduces that gradient on a single wafer. The true hotspot map has one strong blue cell. OCC-0 and SHAP-pipe mark the same cell in blue, while OCC-mean and SHAP-map add many spurious red cells. For cd the truth is tiny (±0.02) and every method shows noise.</div></figcaption></figure>
+  <figure class="fig"><div class=""><img class="figimg" src="figs/09_profile_fcn_3ch.png" alt="" loading="lazy"></div><figcaption><div class="cap">Thickness attribution averaged by grid row and standardised, against the true tilt (black dashed).</div><div class="cap"><b>How to read.</b> Averaging over many wafers recovers part of the tilt that single wafers hide. OCC-0 and IG rise from bottom to top (r ≈ 0.5), SHAP-pipe only weakly (r ≈ 0.17), and SHAP-map goes the wrong way. The location shape along y is the weakest part of the best method.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/05_impact.png" alt="" loading="lazy"></div><figcaption><div class="cap">Thickness location impact in the capstone setting. From left: wafer-averaged occlusion with its argmax (black star), the SHAP-map map restricted to simultaneously significant cells, the SHAP-pipe row profile with a simultaneous 95% band against the true tilt, and where the single-wafer argmax lands across wafers.</div><div class="cap"><b>How to read.</b> The right panel is the main argument against the single argmax: across validation wafers it scatters over the whole wafer and lands on a different cell for 78% of them. In this setting no method recovers the tilt well; section 07 shows what changes after retraining.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/14_density_fcn_3ch.png" alt="" loading="lazy"></div><figcaption><div class="cap">Per-wafer faithfulness against the number of points on the wafer.</div><div class="cap"><b>How to read.</b> This is what the random-size wafers make possible. For hotspot, faithfulness grows with density for the good methods: SHAP-pipe rises from 0.10 on wafers with fewer than 60 points to 0.21 on wafers with 140 or more, OCC-0 from 0.09 to 0.19. More points give the model more hotspot cells to learn from. Thickness shows no trend.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/13_efficiency.png" alt="" loading="lazy"></div><figcaption><div class="cap">Efficiency check for SHAP-pipe: sum of channel attributions against the output gap it should explain, at every measured cell.</div><div class="cap"><b>How to read.</b> All points lie on the diagonal. The largest deviation, 2.2e-02, comes only from storing φ in float16; the full-precision computation was checked to below 1e-5. Occlusion has no such property: its channel impacts do not add up to the prediction.</div></figcaption></figure>
+</section>
+
+<section id="retrain">
+  <div class="secnum">07</div>
+  <h2>Retraining on a dense target</h2>
+  <p>Sections 02–06 showed that the capstone model mainly learned where measurements were taken. One change removes that shortcut: the target. The model, the input channels and the 1,000 virtual wafers stay the same.</p>
+  <ul>
+    <li><b>Target defined at every cell.</b> Each wafer’s own failure labels are kriged into a failure-rate field over all 900 cells. This can be computed from real measurements. The true p map cannot be used here, because all virtual wafers share one physical wafer and would get identical targets.</li>
+    <li><b>The input jumps are still there.</b> We also switched off writing raw values back, but pykrige already returns the exact data value at each measured cell (exact_values = True), so the inputs keep the same 7–12× jumps as before (figure 16). What changed is that the target now also moves up and down at measured cells and exists everywhere else, so “this cell was measured” no longer predicts it.</li>
+  </ul>
+  <p>Loss is plain BCE against the soft target. SHAP-pipe re-kriges exactly as the inputs were built, so its “absent channel” stays on the data distribution.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Model</th><th class="num">Valid BCE (constant baseline)</th><th class="num">Corr(prediction, target)</th><th class="num">Label AUC at measured cells</th><th class="num">AUC measured vs not</th></tr></thead>
+    <tbody>
+      <tr><td>Capstone setting, 3 channels</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">0.996</td></tr>
+      <tr class="hl"><td>Dense target, 3 channels</td><td class="num">0.3404 (0.3436)</td><td class="num">0.232</td><td class="num">0.577</td><td class="num">0.516</td></tr>
+      <tr><td>Dense target, 4 channels (with E_sum)</td><td class="num">0.3405</td><td class="num">–</td><td class="num">0.568</td><td class="num">0.472</td></tr>
+      <tr><td>Oracle: true p_defect</td><td class="num">–</td><td class="num">–</td><td class="num">0.584</td><td class="num">–</td></tr>
+    </tbody></table></div>
+  <p>The mask shortcut is gone (AUC 0.52, chance level). The loss improves only slightly over a constant, but that is the data, not the model: even the true defect probability separates the labels with AUC 0.584, and the retrained model reaches 0.577, close to that ceiling.</p>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/18_dense_examples.png" alt="" loading="lazy"></div><figcaption><div class="cap">Three validation wafers after retraining: thickness input, dense target, FCN prediction and the measured-cell mask.</div><div class="cap"><b>How to read.</b> The target is noisy: each measured cell is a single 0/1 label, and Kriging turns isolated zeros into pale blobs. The prediction is a smooth field close to the base rate, slightly higher toward the top where thickness is larger, with a clear dip at hotspots (wafer 939, lower middle). It no longer copies the mask in the right column. A model that predicts the underlying rate rather than each noisy label is exactly what attribution needs.</div></figcaption></figure>
+  <h3>Benchmark after retraining</h3>
+  <div class="tablewrap"><table><thead><tr><th>Method</th><th class='num'>Faith · thk</th><th class='num'>Faith · hot</th><th class='num'>β̂ thk (true +1)</th><th class='num'>β̂ hot (true −2.5)</th><th class='num'>Signs</th><th class='num'>τ</th><th class='num'>y-profile</th><th class='num'>Sanity</th><th class='num'>Mean rank</th></tr></thead><tbody><tr><td><b>OCC-0</b></td><td class='num'>+0.693</td><td class='num'>+0.211</td><td class='num'>+0.09 prob.</td><td class='num'>-0.36 prob.</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.86</td><td class='num'>0.28</td><td class='num'><b>3.08</b></td></tr>
+<tr><td><b>OCC-mean</b></td><td class='num'>+0.801</td><td class='num'>+0.207</td><td class='num'>+1.02</td><td class='num'>-1.95</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.93</td><td class='num'>0.42</td><td class='num'><b>3.08</b></td></tr>
+<tr><td><b>IG</b></td><td class='num'>+0.815</td><td class='num'>+0.210</td><td class='num'>+1.06</td><td class='num'>-1.98</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.91</td><td class='num'>0.42</td><td class='num'><b>3.08</b></td></tr>
+<tr><td><b>SHAP-map</b></td><td class='num'>+0.100</td><td class='num'>+0.207</td><td class='num'>+0.03</td><td class='num'>-1.94</td><td class='num'>2/2</td><td class='num'>+1.00</td><td class='num'>+0.45</td><td class='num'>0.23</td><td class='num'><b>2.83</b></td></tr>
+<tr class="hl"><td><b>SHAP-pipe</b></td><td class='num'>+0.752</td><td class='num'>+0.205</td><td class='num'>+1.00</td><td class='num'>-1.95</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.95</td><td class='num'>0.37</td><td class='num'><b>2.92</b></td></tr></tbody></table></div>
+  <div class="tablewrap"><table><thead><tr><th>Method</th><th class='num'>Faith · thk</th><th class='num'>Faith · hot</th><th class='num'>β̂ thk (true +1)</th><th class='num'>β̂ hot (true −2.5)</th><th class='num'>Signs</th><th class='num'>τ</th><th class='num'>y-profile</th><th class='num'>Sanity</th><th class='num'>Mean rank</th></tr></thead><tbody><tr><td><b>OCC-0</b></td><td class='num'>+0.259</td><td class='num'>+0.181</td><td class='num'>+0.06 prob.</td><td class='num'>-0.03 prob.</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.31</td><td class='num'>0.23</td><td class='num'><b>2.25</b></td></tr>
+<tr><td><b>OCC-mean</b></td><td class='num'>+0.378</td><td class='num'>+0.180</td><td class='num'>+0.25</td><td class='num'>-0.22</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.75</td><td class='num'>0.21</td><td class='num'><b>3.08</b></td></tr>
+<tr><td><b>IG</b></td><td class='num'>+0.501</td><td class='num'>+0.176</td><td class='num'>+0.25</td><td class='num'>-0.24</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.61</td><td class='num'>0.25</td><td class='num'><b>2.58</b></td></tr>
+<tr><td><b>SHAP-map</b></td><td class='num'>+0.105</td><td class='num'>+0.200</td><td class='num'>+0.01</td><td class='num'>-0.32</td><td class='num'>2/2</td><td class='num'>+1.00</td><td class='num'>+0.52</td><td class='num'>0.13</td><td class='num'><b>3.33</b></td></tr>
+<tr class="hl"><td><b>SHAP-pipe</b></td><td class='num'>+0.481</td><td class='num'>+0.203</td><td class='num'>+0.24</td><td class='num'>-0.31</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.70</td><td class='num'>0.20</td><td class='num'><b>3.75</b></td></tr></tbody></table></div>
+  <p class="foot">Upper table: 3-channel model. Lower table: 4-channel model with the leaking E_sum. T is close to 1 after retraining, so calibration barely changes the effect sizes.</p>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/19_compare.png" alt="" loading="lazy"></div><figcaption><div class="cap">Before (grey) vs after (colour) retraining, for each method on six criteria, 3-channel model.</div><div class="cap"><b>How to read.</b> Every method except SHAP-map gains a lot. Thickness faithfulness for SHAP-pipe rises from +0.05 to +0.75, and its thickness effect from +0.41 to +1.00 against the true +1.0. OCC-mean and IG reach similar values. OCC-0 improves in faithfulness but still reports effects on the wrong scale. SHAP-map stays low because swapping in another virtual wafer’s map changes little when all wafers share one physical wafer, so its “absent channel” barely differs from the present one.</div></figcaption></figure>
+  <div class="callout info"><p><b>What changed in the verdict.</b> Fixing the model mattered more than choosing the attribution method. Once the model learns the process, OCC-mean, IG and SHAP-pipe give nearly the same answers, and the mean ranks close up (SHAP-pipe 3.33, OCC-mean 3.08, IG 2.83, OCC-0 2.67). SHAP-pipe stays first overall and has the best location profile (in the 3-channel model alone, OCC-mean and IG rank marginally higher because of the sanity criterion), and it is still the only one that splits the prediction exactly and is defined on the raw measurements. The sanity-check values rise for all good methods after retraining because a nearly linear model gives input-shaped attributions even with random weights, so that criterion is less informative here.</p></div>
+  <div class="callout"><p><b>E_sum still poisons the 4-channel model.</b> With E_sum in the input, the model routes most of its prediction through E_sum, so the thickness effect falls to about +0.24 and hotspot to about −0.31, and the location correlation drops to +0.70. Every method agrees on this, so it is a property of the model. E_sum has to stay out.</p></div>
+</section>
+
+<section id="final">
+  <div class="secnum">08</div>
+  <h2>Final SHAP-pipe results</h2>
+  <p>Final numbers use the retrained 3-channel model. The capstone-setting estimates are shown next to them for comparison.</p>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/20_shap_before_after.png" alt="" loading="lazy"></div><figcaption><div class="cap">SHAP-pipe before (top row, capstone setting) and after (bottom row, dense target). Columns 1–3: attribution against true contribution for every measured cell; column 4: thickness location profile along y with a simultaneous 95% band.</div><div class="cap"><b>How to read.</b> Top row: clouds with no slope for thickness and cd, a partial diagonal for hotspot, a flat location profile. Bottom row: thickness points lie on the red identity line (ρ +0.78 over all cells), hotspot follows the line with a slightly shallower slope, and the location profile tracks the true tilt inside a narrow band across every row.</div></figcaption></figure>
+  <h3>Feature Impact · retrained 3-channel model, 120 validation wafers</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Channel</th><th class="num">FI(c) = E|φ| [95% CI]</th><th class="num">β̂ after retraining [95% CI]</th><th class="num">β̂ capstone setting</th><th class="num">True β</th><th class="num">Per SD (est.)</th><th class="num">Per SD (true)</th><th>Check</th></tr></thead>
+    <tbody><tr><td>thickness_mean</td><td class='num'>0.1344 [0.1319, 0.1370]</td><td class='num'><b>+0.98</b> [+0.96, +1.00]</td><td class='num'>+0.33</td><td class='num'>+1.000</td><td class='num'>+0.116</td><td class='num'>+0.118</td><td><span class="tag good">correct sign</span> · CI excludes 0</td></tr>
+<tr><td>hotspot_sum</td><td class='num'>0.1159 [0.1079, 0.1251]</td><td class='num'><b>-1.95</b> [-2.00, -1.90]</td><td class='num'>-2.38</td><td class='num'>-2.500</td><td class='num'>-0.376</td><td class='num'>-0.482</td><td><span class="tag good">correct sign</span> · CI excludes 0</td></tr>
+<tr><td>cd_mean</td><td class='num'>0.0037 [0.0035, 0.0039]</td><td class='num'><b>-0.53</b> [-0.57, -0.50]</td><td class='num'>+11.52</td><td class='num'>-1.785</td><td class='num'>-0.003</td><td class='num'>-0.009</td><td><span class="tag good">correct sign</span> · CI excludes 0</td></tr></tbody></table></div>
+  <ul>
+    <li><b>thickness</b>: +0.98 against +1.00. The interval is narrow and almost covers the truth. Before retraining it was +0.33.</li>
+    <li><b>hotspot</b>: -1.95 against −2.50, about 20% too small, while the capstone-setting model landed closer (-2.38). The dense target is itself kriged, so each hotspot’s dip in failure rate is spread over neighbouring cells, and the model learns a flatter per-unit effect.</li>
+    <li><b>cd</b>: now the correct (negative) sign. Its per-SD effect is tiny in both the estimate and the truth.</li>
+    <li>Ranking per SD: hotspot > thickness ≫ cd, the same order as the truth.</li>
+  </ul>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/17_boot_fcn_3ch_dense.png" alt="" loading="lazy"></div><figcaption><div class="cap">Bootstrap distribution of the calibrated SHAP-pipe effect after retraining, true coefficient in red.</div><div class="cap"><b>How to read.</b> Before retraining (capstone setting) thickness sat around +0.33; now the whole distribution is next to +1.0 and much narrower. hotspot stays clearly negative but short of −2.5.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs/21_shap_maps_dense.png" alt="" loading="lazy"></div><figcaption><div class="cap">One validation wafer after retraining: input, true contribution and SHAP-pipe attribution at every cell, for each channel.</div><div class="cap"><b>How to read.</b> Thickness: the attribution reproduces the top-to-bottom tilt of the true contribution. Hotspot: the attribution marks the same blue spots as the truth, slightly blurred. cd: the true contribution is tiny (about ±0.015 logit); the attribution has the same small size but is a smoothed version, because Kriging smooths the cd channel before the model sees it.</div></figcaption></figure>
+  <h3>Location Impact</h3>
+  <p>After retraining, the SHAP-pipe thickness profile is significantly positive or negative in 30 of 30 rows under the simultaneous 95% band, and its correlation with the true tilt is +0.95. This replaces the capstone’s single argmax pixel, which landed on a different cell for 78% of wafers, with a region and a direction that can be tested and reproduced.</p>
+</section>
+
+<section id="limits">
+  <div class="secnum">09</div>
+  <h2>Limits and next steps</h2>
+  <ul>
+    <li><b>Weak signal.</b> Even the true p separates the labels only at AUC 0.584. The process effects in this synthetic data are small, so predictive scores will stay modest whatever the model.</li>
+    <li><b>Hotspot is diluted by Kriging.</b> A point defect is smeared over neighbouring cells, so its per-unit effect is underestimated by about 20%. Keeping hotspot as a point-count channel without interpolation is worth testing.</li>
+    <li><b>Still one physical wafer.</b> Random-size sampling varies density and point sets, but every wafer shares the same underlying field. Wafer-to-wafer variation needs a simulator.</li>
+    <li><b>Single training run.</b> Model seed variance is not in the intervals. Several seeds would make the comparison firmer.</li>
+    <li><b>Label polarity.</b> With failure = 1 at about 89%, the label may mean "pass". Signs would flip; the method comparison would not.</li>
+    <li><b>Cost.</b> SHAP-pipe re-runs Kriging for every coalition and reference, about 2 minutes for 120 wafers on a laptop CPU.</li>
+  </ul>
+</section>
+
+<section id="repro">
+  <div class="secnum">10</div>
+  <h2>Reproduction</h2>
+  <div class="math">TAG=random NMIN=20 NMAX=200 python extension/attribution/prep.py
+TAG=random python extension/attribution/train.py
+TAG=random python extension/attribution/attrib.py
+TAG=random python extension/attribution/attrib_pipeline.py
+TAG=random NW=120 python extension/attribution/bench.py
+python extension/attribution/summarize.py
+TAG=dense python extension/attribution/prep.py; TAG=dense python extension/attribution/train.py
+TAG=dense NW=120 python extension/attribution/bench.py; TAG=dense python extension/attribution/attrib_pipeline.py
+TAG=dense python extension/attribution/summarize.py
+TAG=random python extension/attribution/viz.py all            <span class="c">// FIG_LANG=ko for Korean figures</span>
+python extension/attribution/build_report.py</div>
+</section>
+</main>
+</div>

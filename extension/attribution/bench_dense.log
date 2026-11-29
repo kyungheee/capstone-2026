@@ -1,0 +1,11 @@
+[fcn_3ch] OCC-0     faith thk +0.693 hot +0.211 cd +0.099 | slope thk +0.09 hot -0.36 | tau +0.33 | row corr +0.86 | sanity 0.28
+[fcn_3ch] OCC-mean  faith thk +0.801 hot +0.207 cd +0.544 | slope thk +1.02 hot -1.95 | tau +0.33 | row corr +0.93 | sanity 0.42
+[fcn_3ch] IG        faith thk +0.815 hot +0.210 cd +0.603 | slope thk +1.06 hot -1.98 | tau +0.33 | row corr +0.91 | sanity 0.42
+[fcn_3ch] SHAP-map  faith thk +0.100 hot +0.207 cd +0.414 | slope thk +0.03 hot -1.94 | tau +1.00 | row corr +0.45 | sanity 0.23
+[fcn_3ch] SHAP-pipe faith thk +0.752 hot +0.205 cd +0.565 | slope thk +1.00 hot -1.95 | tau +0.33 | row corr +0.95 | sanity 0.37
+[fcn_4ch] OCC-0     faith thk +0.259 hot +0.181 cd +0.086 | slope thk +0.06 hot -0.03 | tau +0.33 | row corr +0.31 | sanity 0.23
+[fcn_4ch] OCC-mean  faith thk +0.378 hot +0.180 cd +0.555 | slope thk +0.25 hot -0.22 | tau +0.33 | row corr +0.75 | sanity 0.21
+[fcn_4ch] IG        faith thk +0.501 hot +0.176 cd +0.552 | slope thk +0.25 hot -0.24 | tau +0.33 | row corr +0.61 | sanity 0.25
+[fcn_4ch] SHAP-map  faith thk +0.105 hot +0.200 cd +0.419 | slope thk +0.01 hot -0.32 | tau +1.00 | row corr +0.52 | sanity 0.13
+[fcn_4ch] SHAP-pipe faith thk +0.481 hot +0.203 cd +0.505 | slope thk +0.24 hot -0.31 | tau +0.33 | row corr +0.70 | sanity 0.20
+ALLDONE

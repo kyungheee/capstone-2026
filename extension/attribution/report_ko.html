@@ -1,0 +1,384 @@
+<meta charset="utf-8">
+<title>Feature·Location Impact 고도화</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: long-form engineering report, sticky contents rail on desktop, single column on phones.
+   Palette: cool silicon greys biased to indigo; indigo = model/decision, amber = spec risk, teal = yield gain. */
+:root{
+  --bg:#f5f6f9; --surface:#ffffff; --sunk:#eceef4; --fg:#151a24; --muted:#5a6377; --line:#d9dce6;
+  --accent:#3542b8; --accent-soft:#e4e6fa; --amber:#b86e00; --amber-soft:#fbefdc; --teal:#0f7b6c; --teal-soft:#dcf2ee;
+  --font-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-display:"Space Grotesk","IBM Plex Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1219; --surface:#171b25; --sunk:#1e2330; --fg:#e7e9f0; --muted:#9aa2b5; --line:#2b3142;
+  --accent:#8f9bff; --accent-soft:#252b52; --amber:#f0a540; --amber-soft:#3a2a12; --teal:#4cc9b4; --teal-soft:#13302b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1219; --surface:#171b25; --sunk:#1e2330; --fg:#e7e9f0; --muted:#9aa2b5; --line:#2b3142;
+  --accent:#8f9bff; --accent-soft:#252b52; --amber:#f0a540; --amber-soft:#3a2a12; --teal:#4cc9b4; --teal-soft:#13302b; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}.toc{display:none}}
+.toc{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-top:40px;font-size:13px}
+.toc b{display:block;font-family:var(--font-display);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:4px 0 4px 10px;border-left:2px solid var(--line)}
+.toc a:hover,.toc a:focus-visible{color:var(--accent);border-left-color:var(--accent);outline:none}
+.toc a.sub{padding-left:22px;font-size:12px}
+main{min-width:0}
+header.hero{padding:48px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,4.4vw,44px);line-height:1.18;margin:10px 0 14px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-family:var(--font-display);font-weight:600;font-size:clamp(22px,2.8vw,28px);line-height:1.3;margin:0 0 12px;text-wrap:balance}
+h3{font-size:18px;font-weight:600;margin:28px 0 8px;text-wrap:balance}
+p{margin:0 0 12px;max-width:72ch}
+.lede{font-size:18px;color:var(--muted);max-width:68ch}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-top:16px}
+section{padding:44px 0 8px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:none}
+.secnum{font-family:var(--font-mono);font-size:12px;color:var(--muted);letter-spacing:.05em}
+code,.mono{font-family:var(--font-mono);font-size:.88em}
+code{background:var(--sunk);padding:1px 5px;border-radius:4px}
+a{color:var(--accent)}
+ul{padding-left:20px;margin:0 0 12px;max-width:72ch}
+li{margin:4px 0}
+.refs{font-size:14px;max-width:80ch}
+.refs li{margin:8px 0;line-height:1.6}
+
+.findings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:20px 0 8px}
+.finding{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.finding .k{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.finding .v{font-weight:600;line-height:1.45}
+.finding .d{font-size:14px;color:var(--muted);line-height:1.55}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:11px;padding:1px 7px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.tag.good{background:var(--teal-soft);color:var(--teal)}
+.tag.info{background:var(--accent-soft);color:var(--accent)}
+
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:20px 0}
+.flow .st{flex:1 1 150px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.flow .st.new{border-color:var(--accent);background:var(--accent-soft)}
+.flow .st b{display:block;font-family:var(--font-display);font-size:15px}
+.flow .st span{font-size:13px;color:var(--muted);line-height:1.5;display:block}
+.flow .arrow{align-self:center;color:var(--muted);font-family:var(--font-mono)}
+@media (max-width:640px){.flow .arrow{display:none}}
+
+.callout{border-left:3px solid var(--amber);background:var(--amber-soft);padding:12px 16px;border-radius:0 6px 6px 0;margin:16px 0;max-width:76ch}
+.callout.info{border-left-color:var(--accent);background:var(--accent-soft)}
+.callout.good{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout p:last-child{margin-bottom:0}
+.callout b{color:var(--fg)}
+
+.math{font-family:var(--font-mono);font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:12px 0 16px;overflow-x:auto;white-space:pre;line-height:1.75}
+.math .c{color:var(--muted)}
+
+.tablewrap{overflow-x:auto;margin:12px 0 18px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;font-weight:600;color:var(--muted);background:var(--sunk);letter-spacing:.02em}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-family:var(--font-mono);font-size:13px}
+td.wrap{white-space:normal;min-width:220px}
+tr.hl td{background:var(--accent-soft)}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+@media (max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 10px 6px;min-width:0}
+.fig .cap{font-size:12.5px;color:var(--muted);padding:4px 4px 2px;line-height:1.5}
+.fig .ttl{font-size:13px;font-weight:600;padding:2px 4px 0}
+.plot{width:100%;height:300px}
+.plot.sq{height:auto;aspect-ratio:1/1;max-width:100%}
+.plot.tall{height:340px}
+
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--sunk);padding:4px;border-radius:8px;margin:8px 0}
+.seg button{font:inherit;font-size:13px;border:none;background:transparent;color:var(--muted);padding:6px 12px;border-radius:6px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+.problem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 16px;font-size:14.5px;margin:10px 0 18px;max-width:80ch}
+.problem dt{color:var(--muted);font-family:var(--font-mono);font-size:12px;padding-top:3px}
+.problem dd{margin:0}
+@media (max-width:640px){.problem{grid-template-columns:minmax(0,1fr)}.problem dt{padding-top:8px}}
+.foot{font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+figure.fig{margin:16px 0}
+.figimg{width:100%;height:auto;display:block;border-radius:4px;background:#fff}
+.figwide{overflow-x:auto}.figwide img{min-width:760px}
+figcaption .cap{max-width:none}
+.langswitch{font-family:var(--font-mono);font-size:12px;margin-top:10px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:14px 0}
+.kv div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kv b{display:block;font-family:var(--font-display);font-size:22px;font-variant-numeric:tabular-nums}
+.kv span{font-size:12.5px;color:var(--muted)}
+</style>
+
+
+<div class="shell">
+<nav class="toc" aria-label="목차"><b>목차</b>
+<a href="#summary">요약</a>
+<a href="#data">무작위 크기 가상 웨이퍼</a>
+<a href="#model">FCN이 학습한 것</a>
+<a href="#original">기존 정의의 문제</a>
+<a href="#upgraded">고도화된 정의</a>
+<a href="#bench">occlusion은 유의미한가</a>
+<a href="#deep">세부 진단</a>
+<a href="#retrain">모든 셀 목표로 재학습</a>
+<a href="#final">최종 SHAP-pipe 결과</a>
+<a href="#limits">한계와 다음 단계</a>
+<a href="#repro">재현</a>
+</nav>
+<main>
+<header class="hero">
+  <div class="eyebrow">Capstone 2026 · 귀속 분석 연구</div>
+  <h1>Feature Impact와 Location Impact를 수학적으로 다시 세우기</h1>
+  <p class="lede">캡스톤에서는 Feature Impact I(c)와 Location Impact (i*, j*)를 occlusion으로 정의했습니다. 입력 채널 하나를 0으로 바꾸고 예측 불량 지도가 얼마나 변하는지 보는 방식입니다. 이 연구는 같은 파이프라인을 크기가 제각각인 가상 웨이퍼 1,000장으로 다시 만들고, 복원한 정답 생성식을 기준으로 occlusion과 더 정교한 귀속 방법 4가지를 비교한 뒤, 가장 좋은 방법으로 두 지표를 다시 계산합니다.</p>
+  <div class="meta"><span>Data · ELWVB wafer_site_data.csv</span><span>가상 웨이퍼 1,000장, 장당 20~200점</span><span>Model · FCN (3×conv3×3)</span><span>2026-11-29</span></div>
+</header>
+
+<section id="summary">
+  <div class="secnum">00</div>
+  <h2>요약</h2>
+  <div class="kv">
+    <div><b>+0.98</b><span>재학습 후 SHAP-pipe의 thickness 효과 (정답 +1.00)</span></div>
+    <div><b>-1.95</b><span>재학습 후 hotspot 효과 (정답 −2.50)</span></div>
+    <div><b>+0.95</b><span>thickness 위치 프로파일과 실제 tilt의 상관 (재학습 전 +0.17)</span></div>
+    <div><b>0.577 / 0.584</b><span>재학습 모델의 라벨 AUC vs 실제 p로 얻을 수 있는 최대치</span></div>
+  </div>
+  <div class="findings">
+    <div class="finding"><span class="k">occlusion 판정</span><span class="v">부분적으로 유의미하지만 신뢰하기 어려움</span><span class="d">thickness와 hotspot의 방향(부호)은 맞힙니다. 하지만 실제로는 나오지 않는 입력과 비교하고(thickness와 cd에서 0은 평균에서 4.4~6.2 SD 떨어짐), 원인 순위가 정답과 어긋나며(τ = -0.33), 불확실성이 없고, 웨이퍼 한 장의 argmax가 웨이퍼의 72%~88%에서 서로 다른 셀을 가리킵니다.</span></div>
+    <div class="finding"><span class="k">최적 방법</span><span class="v">SHAP-pipe: Kriging∘CNN 위의 개입 Shapley</span><span class="d">정답 기준 6개 항목의 평균 순위가 1위이고, 두 모델 모두에서 부호가 맞으며, 출력 변화를 채널별로 정확히 나눠 줍니다(효율성). temperature 보정 후 hotspot 효과가 단위당 -2.38 logit으로 정답(−2.50)에 가깝습니다.</span></div>
+    <div class="finding"><span class="k">한계</span><span class="v">모델이 주로 "어디를 측정했는지"를 예측</span><span class="d">라벨이 측정 셀에만 있고, Kriging이 측정 셀마다 작은 불연속을 남깁니다. FCN이 그 셀을 찾아내기 때문에, 어떤 귀속 방법도 셀별 실제 효과와의 일치도가 0.2를 넘지 못합니다.</span></div>
+    <div class="finding"><span class="k">해결</span><span class="v">모든 셀 목표로 재학습하면 한계가 사라짐</span><span class="d">failure 라벨을 Kriging으로 모든 셀에 정의된 장으로 만드니 모델이 더 이상 마스크를 찾지 못합니다(AUC 0.52). 그러자 SHAP-pipe가 thickness 효과(+0.98 vs +1.00)와 위치 프로파일(+0.95)을 거의 정확히 복원합니다. 잘 설계된 방법들(OCC-mean, IG, SHAP-pipe)의 결과가 서로 가까워지고, 0으로 채우는 occlusion만 효과 크기를 여전히 왜곡합니다.</span></div>
+  </div>
+</section>
+
+<section id="data">
+  <div class="secnum">01</div>
+  <h2>무작위 크기 가상 웨이퍼</h2>
+  <p>캡스톤에서는 40,000개 사이트를 한 번 섞어 40개씩 1,000묶음으로 잘랐기 때문에, 가상 웨이퍼들이 한 격자를 나눠 가진 형태였습니다. 이번에는 웨이퍼마다 먼저 점 수 n을 20~200에서 무작위로 정하고, n개 사이트를 독립적으로 뽑았습니다. 그래서 웨이퍼마다 측정 밀도와 위치가 다르고, 같은 사이트가 여러 웨이퍼에 들어갈 수 있습니다.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>방식</th><th class="num">웨이퍼당 점 수</th><th class="num">측정 셀 수 (900개 중)</th><th class="num">측정 셀 중 라벨 1 비율</th><th>구성</th></tr></thead>
+    <tbody>
+      <tr><td>fixed40 (기존)</td><td class="num">40</td><td class="num">39.2</td><td class="num">0.893</td><td class="wrap">한 번 섞어서 40개씩 1,000묶음</td></tr>
+      <tr class="hl"><td>random (이번 연구)</td><td class="num">20–200 (평균 110.6)</td><td class="num">102.8</td><td class="num">0.887</td><td class="wrap">n ~ U{{20…200}}을 정한 뒤 웨이퍼마다 독립 추출</td></tr>
+    </tbody></table></div>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/00_gallery_points.png" alt="" loading="lazy"></div><figcaption><div class="cap">가상 웨이퍼 1,000장 중 12장을 점 수 순서로 보여 줍니다. 빨간 점은 failure = 1, 파란 사각형은 failure = 0, 초록 별은 hotspot입니다.</div><div class="cap"><b>읽는 법.</b> 각 제목에 점 수, failure = 1 비율, hotspot 개수가 있습니다. hotspot은 사이트의 약 2%라서 작은 웨이퍼에는 하나도 없을 수 있습니다(wafer 772). 모든 웨이퍼에서 failure = 1이 85~94%로 압도적이고, 캡스톤에서 보고한 불균형과 같습니다.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/00_gallery_kriged.png" alt="" loading="lazy"></div><figcaption><div class="cap">같은 웨이퍼를 Kriging한 thickness 지도입니다. 흰 점은 측정 셀, 초록 별은 hotspot입니다.</div><div class="cap"><b>읽는 법.</b> 점이 20개뿐이어도 위아래 두께 tilt(0.30 → 0.70)가 보입니다. 점이 많아지면 국소 디테일이 늘지만, 측정 셀마다 생기는 작은 튐도 늘어납니다. 이 점이 뒤에서 중요해집니다. hotspot은 두께 지도에 흔적을 남기지 않는데, 이 데이터에서 hotspot과 thickness가 서로 독립이기 때문입니다.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/01_sampling.png" alt="" loading="lazy"></div><figcaption><div class="cap">예시 웨이퍼 3장, 점 수 분포, 두 방식의 웨이퍼당 측정 셀 수, 격자 행별 측정 확률입니다.</div><div class="cap"><b>읽는 법.</b> 점 수 분포는 20~200 사이에서 거의 균일합니다. fixed40은 모든 웨이퍼가 측정 셀 약 39개인 반면, random 방식은 약 20~185개로 퍼집니다. 행별 측정 확률은 평평하고 톱니 모양만 보이는데, 좌표 200개를 30칸에 나누면서 칸마다 6개 또는 7개가 들어가서 생긴 것입니다. 위치 편향은 없습니다.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/02_pipeline.png" alt="" loading="lazy"></div><figcaption><div class="cap">캡스톤 전처리를 거치는 웨이퍼 한 장입니다.</div><div class="cap"><b>읽는 법.</b> ① 원시 측정점, ② 30×30 격자 평균(빈 셀은 비움), ③ 채널별 ordinary Kriging(측정 셀에는 원래 값을 다시 씀), ④ 라벨 지도(측정된 셀에서만 정의), ⑤ 측정 셀 마스크입니다. 측정 셀의 약 89%가 라벨 1이라서 ④와 ⑤가 거의 똑같아 보입니다.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/03_population.png" alt="" loading="lazy"></div><figcaption><div class="cap">위: 정답 200×200 필드. 아래: 가상 웨이퍼 1,000장의 Kriging 평균 지도.</div><div class="cap"><b>읽는 법.</b> 평균을 내면 두께 tilt와 cd 패턴이 복원되므로 파이프라인이 평균적으로는 정확합니다. 동시에 한계도 보여 줍니다. 모든 가상 웨이퍼가 같은 물리 웨이퍼의 표본이라 웨이퍼 간 공정 변동은 없습니다.</div></figcaption></figure>
+</section>
+
+<section id="model">
+  <div class="secnum">02</div>
+  <h2>FCN이 학습한 것</h2>
+  <p>모델을 설명하기 전에 모델이 실제로 무엇을 쓰는지부터 확인했습니다. 귀속 방법은 공정이 아니라 모델을 설명하므로, 모델이 인공물에 의존하면 설명도 그 인공물을 따라갑니다.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>모델</th><th class="num">IoU · fixed40</th><th class="num">AUC 측정/미측정 구분 · fixed40</th><th class="num">IoU · random</th><th class="num">AUC 측정/미측정 구분 · random</th></tr></thead>
+    <tbody>
+      <tr><td>캡스톤 보고값 (FCN, 4채널)</td><td class="num">0.817</td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>
+      <tr class="hl"><td><b>단순 규칙: 측정 셀이면 1</b></td><td class="num"><b>0.894</b></td><td class="num">–</td><td class="num"><b>0.887</b></td><td class="num">–</td></tr>
+      <tr><td>FCN, 4채널 (E_sum 포함)</td><td class="num">0.827</td><td class="num">0.986</td><td class="num">0.844</td><td class="num">0.995</td></tr>
+      <tr><td>FCN, 3채널 (E_sum 제거)</td><td class="num">0.871</td><td class="num">0.992</td><td class="num">0.863</td><td class="num">0.996</td></tr>
+    </tbody></table></div>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/16_spike.png" alt="" loading="lazy"></div><figcaption><div class="cap">FCN이 측정 셀을 찾아낼 수 있는 이유입니다.</div><div class="cap"><b>읽는 법.</b> 왼쪽: 한 격자 행을 따라가면 측정점 사이에서는 Kriging 표면이 매끄럽고, 측정 셀(빨강)은 원래 값을 다시 써 넣었기 때문에 꺾이거나 튀는 지점에 있습니다. 오른쪽: 튐의 크기(|값 − 3×3 국소 평균|, SD 단위)가 모든 채널에서 측정 셀이 7~12배 큽니다. 3×3 합성곱이 이를 바로 잡아낼 수 있습니다.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/04_artifact.png" alt="" loading="lazy"></div><figcaption><div class="cap">크기가 다른 검증 웨이퍼 3장의 라벨, 측정 셀 마스크, FCN 예측입니다.</div><div class="cap"><b>읽는 법.</b> 예측(오른쪽)이 마스크(가운데)를 거의 셀 단위로 따라 그립니다. 미측정 셀은 확률이 0 근처, 측정 셀은 1 근처입니다. 라벨이 0인 몇 안 되는 셀은 대부분 놓칩니다.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/12_calibration.png" alt="" loading="lazy"></div><figcaption><div class="cap">측정 셀에서 예측 확률의 보정 상태(temperature scaling 전후)와, 측정·미측정 셀의 예측 확률 분포입니다.</div><div class="cap"><b>읽는 법.</b> 보정이 잘 된 모델이면 점선 대각선을 따라갑니다. 여기서는 0.1로 예측한 셀도 실제로는 65~80%가 라벨 1이라, 측정 셀끼리는 라벨을 잘 구분하지 못합니다. temperature scaling(T = 1.86, 2.00)은 과신한 logit을 완만하게 해 줘서 효과를 logit 단위로 읽는 데 필요하지만, 구분력을 만들어 주지는 못합니다. 오른쪽 히스토그램이 모델이 실제로 하는 일을 보여 줍니다. 미측정 셀은 0에, 측정 셀은 1에 몰립니다.</div></figcaption></figure>
+  <div class="callout"><p><b>귀속 분석에 미치는 영향.</b> 모델이 주로 측정 위치를 학습했다면, 어떤 귀속 방법도 공정 효과를 잘 복원할 수 없습니다. 그래서 아래 벤치마크는 같은 모델 위에서 방법끼리 비교합니다. 모든 방법의 절대 충실도가 낮게 나오는데, 이 한계는 방법이 아니라 과제 설정에서 옵니다.</p></div>
+</section>
+
+<section id="original">
+  <div class="secnum">03</div>
+  <h2>기존 정의와 문제점</h2>
+  <div class="math">I_c(s)      = P_base(s) − P(x with channel c := 0)(s)        <span class="c">// 웨이퍼 한 장, 확률 척도</span>
+I(c)        = (1/HW) Σ_s I_c(s)
+(i*, j*)    = argmax_s I_c(s)</div>
+  <ol>
+    <li><b>임의적이고 분포 밖에 있는 기준값.</b> 0은 관측된 cd, thickness, E_sum 범위에서 한참 벗어나 있지만, hotspot_sum에서는 가장 흔한 값입니다. 그래서 I(c)의 일부는 "0이 데이터에서 얼마나 먼가"를 재고, hotspot은 구조적으로 영향도가 거의 0이 됩니다.</li>
+    <li><b>확률 척도.</b> p ≈ 0.9 근처에서는 시그모이드가 평평해서, 같은 크기의 근거 변화도 I_c에서는 다르게 나타납니다.</li>
+    <li><b>상호작용 무시.</b> 채널을 하나씩만 지우면 채널끼리 기여를 나누는 방식을 무시합니다.</li>
+    <li><b>웨이퍼 한 장, 불확실성 없음.</b> 캡스톤은 150번 웨이퍼 한 장만 보고했고, argmax는 잡음이 섞인 픽셀 하나입니다.</li>
+  </ol>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/10_baseline.png" alt="" loading="lazy"></div><figcaption><div class="cap">측정 셀에서 각 채널 값의 분포와 occlusion 기준값(0), 모집단 평균입니다.</div><div class="cap"><b>읽는 법.</b> 빨간 선이 occlusion이 대입하는 값입니다. cd와 E_sum에서는 데이터에서 6 SD 이상, thickness에서는 4 SD 이상 떨어져 있습니다. hotspot_sum에서는 가장 높은 막대 위에 있어서, hotspot을 "지워도" 대부분의 셀에서 거의 바뀌지 않습니다.</div></figcaption></figure>
+  <div class="tablewrap"><table>
+    <thead><tr><th>채널</th><th class="num">|0 − 평균| / SD</th><th class="num">I(c) 웨이퍼 1장 · 4ch</th><th class="num">I(c) 웨이퍼 1장 · 3ch</th><th class="num">I(c) 웨이퍼 평균 · 3ch, fixed40</th><th class="num">argmax 셀이 겹치지 않는 웨이퍼 · 4ch</th></tr></thead>
+    <tbody><tr><td>cd_mean</td><td class='num'>6.2</td><td class='num'>+0.0126</td><td class='num'>+0.0064</td><td class='num'>+0.0027</td><td class='num'>83%</td></tr>
+<tr><td>thickness_mean</td><td class='num'>4.4</td><td class='num'>+0.0200</td><td class='num'>+0.0009</td><td class='num'>-0.0205</td><td class='num'>84%</td></tr>
+<tr><td>hotspot_sum</td><td class='num'>0.2</td><td class='num'>-0.0012</td><td class='num'>+0.0003</td><td class='num'>-0.0002</td><td class='num'>76%</td></tr>
+<tr><td>E_sum</td><td class='num'>6.2</td><td class='num'>+0.0669</td><td class='num'></td><td class='num'></td><td class='num'>88%</td></tr></tbody></table></div>
+  <p class="foot">E_sum을 넣으면 캡스톤의 순위(E_sum > thickness > cd > hotspot)가 그대로 재현됩니다. fixed40 데이터에서 E_sum을 빼면, 실제 효과는 양수인데 웨이퍼 평균 thickness 영향도가 음수로 뒤집힙니다.</p>
+</section>
+
+<section id="upgraded">
+  <div class="secnum">04</div>
+  <h2>고도화된 정의</h2>
+  <p>모든 후보 방법은 logit 척도(g = logit P)에서 셀별·채널별 기여도 φ_c(s)를 만듭니다. Feature Impact와 Location Impact는 φ로부터 똑같이 정의하므로, 방법 간 차이는 φ를 계산하는 방식뿐입니다.</p>
+  <h3>귀속값 φ_c(s): 파이프라인 위의 개입 Shapley</h3>
+  <div class="math">G(r)   = CNN( Kriging(r) )             <span class="c">// 모델 = Kriging∘CNN, 입력 r = 측정 셀의 원시 값</span>
+v_s(S) = E_r'[ G(r_S, r'_S̄)(s) ]       <span class="c">// S 밖의 채널: 같은 위치에서 원시 값을 재추출해 다시 Kriging</span>
+φ_c(s) = Σ_(S ⊆ C∖c)  |S|!(|C|−|S|−1)!/|C|! · [ v_s(S∪c) − v_s(S) ]      <span class="c">// 2^|C|개 조합 전부 정확히 계산</span>
+<span class="c">효율성:  Σ_c φ_c(s) = G(r)(s) − E_r'[G(r')(s)]</span></div>
+  <p>측정 위치를 고정하는 것이 핵심 설계입니다. 다른 웨이퍼의 Kriging 지도를 통째로 넣으면(SHAP-map) 측정 셀의 튐 위치가 바뀌고, 귀속값이 주로 그 변화를 반영하게 됩니다.</p>
+  <h3>Feature Impact</h3>
+  <div class="math">FI(c)    = E_wafer [ mean_(s measured) |φ_c(s)| ]                         <span class="c">// 크기</span>
+β̂_c      = Σ φ_c(s)·Δx_c(s) / Σ Δx_c(s)² ,   Δx_c = x_c − E[x_c]            <span class="c">// 방향, 단위당 logit</span>
+β̂_c^cal  = β̂_c / T                                                            <span class="c">// T: 학습 셀로 맞춘 temperature</span>
+CI       = 웨이퍼 부트스트랩 300회, 백분위 95%</div>
+  <p>FI는 채널이 예측을 얼마나 움직이는지, β̂는 어느 방향으로 단위당 얼마나 움직이는지를 말합니다. 엔지니어가 실제로 쓰는 값은 β̂이고, 정답 계수와 바로 비교할 수 있습니다.</p>
+  <h3>Location Impact</h3>
+  <div class="math">L_c(s)  = E_wafer [ φ_c(s) | s measured ]
+band    = L_c(s) ± q·SE(s),   q = 다음 값의 95% 분위수: max_s |L*_c(s) − L_c(s)| / SE(s)     <span class="c">// 동시 신뢰 밴드, 부트스트랩</span>
+R_c     = { s : band excludes 0 }                                                    <span class="c">// 단일 argmax를 대체</span></div>
+  <p>동시 밴드는 지도 전체에서 하나라도 잘못 지목할 확률을 5%로 묶습니다. 그래서 R_c는 최댓값 픽셀 하나와 달리 근거를 댈 수 있는 영역입니다.</p>
+</section>
+
+<section id="bench">
+  <div class="secnum">05</div>
+  <h2>occlusion은 유의미한가: 정답 기준 벤치마크</h2>
+  <p>앞서 데이터 생성식을 복원했습니다(R² = 0.998): logit p = 1.884 − 1.785·cd + 1.0·thickness − 2.5·hotspot − 0.463·r². 따라서 각 채널의 셀별 실제 기여도는 T_c(s) = β_c (x_c(s) − E x_c)이고, 어떤 귀속 방법이든 이것과 비교해 채점할 수 있습니다. 검증 웨이퍼 120장에서 5가지 방법을 채점했습니다.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>방법</th><th>정의</th></tr></thead>
+    <tbody>
+      <tr><td>OCC-0</td><td class="wrap">캡스톤 정의: 채널 := 0, 확률 척도</td></tr>
+      <tr><td>OCC-mean</td><td class="wrap">채널 := 모집단 평균, logit 척도</td></tr>
+      <tr><td>IG</td><td class="wrap">채널 평균 지도에서 출발하는 Integrated Gradients, 32단계, Jacobian-vector product로 채널 분리 (completeness 성립)</td></tr>
+      <tr><td>SHAP-map</td><td class="wrap">정확한 개입 Shapley, 빠진 채널은 다른 웨이퍼의 Kriging 지도로 대체</td></tr>
+      <tr class="hl"><td>SHAP-pipe</td><td class="wrap">Kriging∘CNN 위의 정확한 개입 Shapley, 같은 위치에서 원시 값을 재추출</td></tr>
+    </tbody></table></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>기준</th><th>무엇을 보나</th></tr></thead>
+    <tbody>
+      <tr><td>국소 충실도</td><td class="wrap">웨이퍼마다 φ_c(s)와 T_c(s)의 Spearman ρ를 구해 평균 → Location Impact 품질</td></tr>
+      <tr><td>보정된 방향</td><td class="wrap">β̂_c / T를 실제 β_c와 비교, thickness(+)와 hotspot(−)의 부호가 맞는지 → Feature Impact 품질</td></tr>
+      <tr><td>순위 τ</td><td class="wrap">채널 간 E|φ_c|와 E|T_c|의 Kendall τ</td></tr>
+      <tr><td>y 프로파일</td><td class="wrap">행 평균 thickness 귀속값과 실제 tilt의 상관</td></tr>
+      <tr><td>Sanity check</td><td class="wrap">학습된 모델과 가중치를 무작위로 바꾼 모델의 귀속값 사이 |ρ| (Adebayo 등, 2018). 낮을수록 귀속이 실제로 학습 내용에 의존한다는 뜻.</td></tr>
+    </tbody></table></div>
+  <h3>누수 없는 모델 (3채널)</h3>
+  <div class="tablewrap"><table><thead><tr><th>방법</th><th class='num'>충실도 · thk</th><th class='num'>충실도 · hot</th><th class='num'>β̂ thk (정답 +1)</th><th class='num'>β̂ hot (정답 −2.5)</th><th class='num'>부호</th><th class='num'>τ</th><th class='num'>y 프로파일</th><th class='num'>Sanity</th><th class='num'>평균 순위</th></tr></thead><tbody><tr><td><b>OCC-0</b></td><td class='num'>+0.097</td><td class='num'>+0.153</td><td class='num'>+0.25 확률</td><td class='num'>-0.47 확률</td><td class='num'>2/2</td><td class='num'>-0.33</td><td class='num'>+0.52</td><td class='num'>0.13</td><td class='num'><b>3.58</b></td></tr>
+<tr><td><b>OCC-mean</b></td><td class='num'>+0.083</td><td class='num'>+0.149</td><td class='num'>+0.13</td><td class='num'>-2.34</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.02</td><td class='num'>0.13</td><td class='num'><b>3.42</b></td></tr>
+<tr><td><b>IG</b></td><td class='num'>+0.051</td><td class='num'>-0.095</td><td class='num'>+1.47</td><td class='num'>+1.90</td><td class='num'>1/2</td><td class='num'>-0.33</td><td class='num'>+0.57</td><td class='num'>0.14</td><td class='num'><b>2.33</b></td></tr>
+<tr><td><b>SHAP-map</b></td><td class='num'>-0.064</td><td class='num'>+0.078</td><td class='num'>-0.37</td><td class='num'>-1.27</td><td class='num'>1/2</td><td class='num'>-1.00</td><td class='num'>-0.36</td><td class='num'>0.09</td><td class='num'><b>1.92</b></td></tr>
+<tr class="hl"><td><b>SHAP-pipe</b></td><td class='num'>+0.046</td><td class='num'>+0.171</td><td class='num'>+0.41</td><td class='num'>-2.38</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.17</td><td class='num'>0.13</td><td class='num'><b>3.75</b></td></tr></tbody></table></div>
+  <h3>기존 모델 (4채널, E_sum 포함)</h3>
+  <div class="tablewrap"><table><thead><tr><th>방법</th><th class='num'>충실도 · thk</th><th class='num'>충실도 · hot</th><th class='num'>β̂ thk (정답 +1)</th><th class='num'>β̂ hot (정답 −2.5)</th><th class='num'>부호</th><th class='num'>τ</th><th class='num'>y 프로파일</th><th class='num'>Sanity</th><th class='num'>평균 순위</th></tr></thead><tbody><tr><td><b>OCC-0</b></td><td class='num'>+0.195</td><td class='num'>+0.035</td><td class='num'>+0.66 확률</td><td class='num'>-0.19 확률</td><td class='num'>2/2</td><td class='num'>-0.33</td><td class='num'>+0.45</td><td class='num'>0.12</td><td class='num'><b>2.92</b></td></tr>
+<tr><td><b>OCC-mean</b></td><td class='num'>-0.065</td><td class='num'>+0.049</td><td class='num'>-0.19</td><td class='num'>-0.46</td><td class='num'>1/2</td><td class='num'>+0.33</td><td class='num'>-0.11</td><td class='num'>0.17</td><td class='num'><b>1.92</b></td></tr>
+<tr><td><b>IG</b></td><td class='num'>+0.128</td><td class='num'>+0.165</td><td class='num'>+3.13</td><td class='num'>-8.39</td><td class='num'>2/2</td><td class='num'>-0.33</td><td class='num'>+0.48</td><td class='num'>0.13</td><td class='num'><b>3.08</b></td></tr>
+<tr><td><b>SHAP-map</b></td><td class='num'>+0.112</td><td class='num'>+0.011</td><td class='num'>+1.41</td><td class='num'>-0.10</td><td class='num'>2/2</td><td class='num'>-0.33</td><td class='num'>+0.56</td><td class='num'>0.11</td><td class='num'><b>2.92</b></td></tr>
+<tr class="hl"><td><b>SHAP-pipe</b></td><td class='num'>+0.134</td><td class='num'>+0.094</td><td class='num'>+1.44</td><td class='num'>-0.98</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.56</td><td class='num'>0.10</td><td class='num'><b>4.17</b></td></tr></tbody></table></div>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/15_rankheat.png" alt="" loading="lazy"></div><figcaption><div class="cap">점수표: 두 모델에서 기준별 각 방법의 순위(5 = 최고). 괄호는 평균 순위.</div><div class="cap"><b>읽는 법.</b> 한 행을 가로로 읽으면 그 방법의 강점이 보입니다. SHAP-pipe는 4채널 모델에서 1위이고, 3채널 모델에서는 hotspot 충실도와 부호 정확도에서 1~2위입니다. OCC-0은 thickness 충실도와 y 프로파일에서 강하고 순위에서 약합니다. SHAP-map은 Kriging 지도를 통째로 옮기면서 측정 셀 구조가 깨져 꼴찌입니다.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/06_bench_fcn_3ch.png" alt="" loading="lazy"></div><figcaption><div class="cap">3채널 모델의 벤치마크 세부: 95% 구간이 있는 충실도, y 프로파일 상관, sanity check.</div><div class="cap"><b>읽는 법.</b> 오차 막대는 웨이퍼 부트스트랩 구간이라, 겹치지 않으면 확실히 다른 것입니다. hotspot에서는 SHAP-pipe, OCC-0, OCC-mean이 서로 겹치고, SHAP-map과 음수인 IG보다 분명히 높습니다. sanity 값이 모두 낮아서(≤ 0.14) 모든 방법이 학습된 가중치에 의존한다는 것은 확인됩니다.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/06_bench_fcn_4ch.png" alt="" loading="lazy"></div><figcaption><div class="cap">4채널 모델의 같은 벤치마크입니다.</div><div class="cap"><b>읽는 법.</b> E_sum이 입력에 있으면 대부분 방법의 thickness 충실도가 올라가고, SHAP-pipe의 sanity 값이 가장 낮습니다(0.10). 입력 구조가 아니라 학습된 모델을 설명한다는 가장 강한 근거입니다.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/07_slopes_fcn_3ch.png" alt="" loading="lazy"></div><figcaption><div class="cap">3채널 모델에서 보정된 방향 추정 β̂/T와 실제 계수(빨간 점선)입니다.</div><div class="cap"><b>읽는 법.</b> 좋은 방법이면 막대가 빨간 선 근처에 옵니다. hotspot에서는 OCC-mean(−2.34)과 SHAP-pipe(−2.38)가 −2.5에 거의 닿고, IG는 부호가 반대입니다. thickness는 모든 방법이 +1을 과소추정합니다. OCC-0은 확률 척도라 부호만 비교할 수 있습니다.</div></figcaption></figure>
+  <div class="callout good"><p><b>판정.</b> SHAP-pipe의 평균 순위가 가장 높고(3.96), 기존 occlusion이 그다음입니다(3.25). occlusion이 무의미한 것은 아닙니다. 부호를 맞히고 이번 실험에서 두께 tilt도 따라갑니다. 하지만 보정된 효과 크기, 순위, 재현성, 불확실성에서 집니다. SHAP-pipe는 두 모델 모두에서 부호가 맞으면서 출력을 정확히 나눠 주는 유일한 방법이라, 최종 지표 계산에 사용했습니다.</p></div>
+</section>
+
+<section id="deep">
+  <div class="secnum">06</div>
+  <h2>세부 진단</h2>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/11_scatter_fcn_3ch.png" alt="" loading="lazy"></div><figcaption><div class="cap">검증 웨이퍼 120장의 모든 측정 셀에서 귀속값 φ와 실제 기여도를 방법별로 그렸습니다. 위는 thickness, 아래는 hotspot.</div><div class="cap"><b>읽는 법.</b> 완벽한 방법이면 점이 오르는 직선 위에 놓입니다. hotspot은 대부분 셀이 실제 기여도 0(hotspot 없음)이라 세로 줄을 이루고, 실제 hotspot 셀이 왼쪽 아래로 퍼집니다. SHAP-pipe와 두 occlusion은 그 셀들을 뚜렷한 대각선에 놓지만 IG는 그렇지 않습니다. thickness는 모든 패널이 수평 구름입니다. 모델이 셀별 두께 신호를 쓰지 않기 때문에 어떤 방법도 그것을 찾지 못합니다.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/08_maps_fcn_3ch.png" alt="" loading="lazy"></div><figcaption><div class="cap">검증 웨이퍼 한 장: 셀별 실제 기여도(왼쪽 열)와 각 방법의 측정 셀 귀속값.</div><div class="cap"><b>읽는 법.</b> 실제 thickness 지도는 위쪽이 빨강, 아래쪽이 파랑입니다(tilt). 웨이퍼 한 장에서 이 기울기를 재현하는 방법은 없습니다. 실제 hotspot 지도에는 강한 파란 셀이 하나 있습니다. OCC-0과 SHAP-pipe는 같은 셀을 파랗게 짚고, OCC-mean과 SHAP-map은 엉뚱한 빨간 셀을 많이 더합니다. cd는 실제 기여가 아주 작아서(±0.02) 모든 방법이 잡음만 보입니다.</div></figcaption></figure>
+  <figure class="fig"><div class=""><img class="figimg" src="figs_ko/09_profile_fcn_3ch.png" alt="" loading="lazy"></div><figcaption><div class="cap">grid 행별로 평균하고 표준화한 thickness 귀속값과 실제 tilt(검은 점선)입니다.</div><div class="cap"><b>읽는 법.</b> 웨이퍼 여러 장을 평균하면 한 장에서는 안 보이던 tilt가 일부 드러납니다. OCC-0과 IG는 아래에서 위로 올라가고(r ≈ 0.5), SHAP-pipe는 약하게만 올라가며(r ≈ 0.17), SHAP-map은 반대 방향입니다. y 방향 위치 모양은 최적 방법의 가장 약한 부분입니다.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/05_impact.png" alt="" loading="lazy"></div><figcaption><div class="cap">캡스톤 설정에서 thickness의 위치 영향. 왼쪽부터 웨이퍼 평균 occlusion과 그 argmax(검은 별), 동시 유의 셀만 남긴 SHAP-map 지도, 실제 tilt와 비교한 SHAP-pipe 행 프로파일과 동시 95% 밴드, 웨이퍼별 argmax 위치 분포.</div><div class="cap"><b>읽는 법.</b> 오른쪽 패널이 단일 argmax에 대한 핵심 반론입니다. 검증 웨이퍼마다 웨이퍼 전체에 흩어지고, 웨이퍼의 78%에서 서로 다른 셀을 가리킵니다. 이 설정에서는 어떤 방법도 tilt를 잘 복원하지 못하고, 재학습 후 무엇이 바뀌는지는 07장에서 보입니다.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/14_density_fcn_3ch.png" alt="" loading="lazy"></div><figcaption><div class="cap">웨이퍼의 점 수에 따른 웨이퍼별 충실도입니다.</div><div class="cap"><b>읽는 법.</b> 무작위 크기 웨이퍼 덕분에 볼 수 있게 된 결과입니다. hotspot에서는 좋은 방법일수록 측정 밀도에 따라 충실도가 올라갑니다. SHAP-pipe는 점 60개 미만 웨이퍼의 0.10에서 140개 이상 웨이퍼의 0.21로, OCC-0은 0.09에서 0.19로 올라갑니다. 점이 많을수록 모델이 배울 hotspot 셀이 많아지기 때문입니다. thickness는 추세가 없습니다.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/13_efficiency.png" alt="" loading="lazy"></div><figcaption><div class="cap">SHAP-pipe의 효율성 확인: 모든 측정 셀에서 채널 귀속값의 합과 설명해야 할 출력 차이입니다.</div><div class="cap"><b>읽는 법.</b> 모든 점이 대각선 위에 있습니다. 최대 오차 2.2e-02는 φ를 float16으로 저장한 데서만 생깁니다(원래 계산은 1e-5 이하로 확인). occlusion에는 이런 성질이 없어서 채널 영향도를 더해도 예측값이 되지 않습니다.</div></figcaption></figure>
+</section>
+
+<section id="retrain">
+  <div class="secnum">07</div>
+  <h2>모든 셀에 정의된 목표로 재학습</h2>
+  <p>02~06장에서 캡스톤 모델이 주로 측정 위치를 학습했다는 것을 보였습니다. 그 지름길은 목표 변수 하나만 바꿔서 없앴습니다. 모델 구조, 입력 채널, 가상 웨이퍼 1,000장은 그대로입니다.</p>
+  <ul>
+    <li><b>모든 셀에서 정의되는 목표.</b> 각 웨이퍼의 failure 라벨을 Kriging해서 900개 셀 전체의 불량률 장을 만듭니다. 실제 측정값만으로 계산할 수 있는 목표입니다. 실제 p 지도는 쓸 수 없는데, 모든 가상 웨이퍼가 같은 물리 웨이퍼에서 왔기 때문에 목표가 전부 똑같아지기 때문입니다.</li>
+    <li><b>입력의 튐은 그대로 남아 있음.</b> 원시 값을 다시 쓰는 처리도 껐지만, pykrige가 기본 설정(exact_values = True)에서 이미 측정 셀에 데이터 값을 그대로 돌려주기 때문에 입력의 튐은 이전과 똑같이 7~12배로 남아 있습니다(그림 16). 달라진 것은 목표입니다. 목표가 모든 셀에 있고 측정 셀에서는 위아래로 모두 움직이기 때문에, "측정된 셀이다"라는 정보로는 더 이상 목표를 맞힐 수 없습니다.</li>
+  </ul>
+  <p>손실은 연속값 목표에 대한 BCE입니다. SHAP-pipe는 입력을 만든 방식 그대로 다시 Kriging하므로, "빠진 채널"이 데이터 분포 안에 머뭅니다.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>모델</th><th class="num">검증 BCE (상수 예측 기준)</th><th class="num">예측-목표 상관</th><th class="num">측정 셀 라벨 AUC</th><th class="num">측정/미측정 구분 AUC</th></tr></thead>
+    <tbody>
+      <tr><td>캡스톤 설정, 3채널</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">0.996</td></tr>
+      <tr class="hl"><td>모든 셀 목표, 3채널</td><td class="num">0.3404 (0.3436)</td><td class="num">0.232</td><td class="num">0.577</td><td class="num">0.516</td></tr>
+      <tr><td>모든 셀 목표, 4채널 (E_sum 포함)</td><td class="num">0.3405</td><td class="num">–</td><td class="num">0.568</td><td class="num">0.472</td></tr>
+      <tr><td>오라클: 실제 p_defect</td><td class="num">–</td><td class="num">–</td><td class="num">0.584</td><td class="num">–</td></tr>
+    </tbody></table></div>
+  <p>마스크 지름길이 사라졌습니다(AUC 0.52, 우연 수준). 손실은 상수 예측보다 조금만 좋아지지만, 이는 모델이 아니라 데이터의 한계입니다. 실제 불량 확률을 알아도 라벨 구분 AUC가 0.584에 불과한데, 재학습 모델이 0.577로 그 상한에 근접합니다.</p>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/18_dense_examples.png" alt="" loading="lazy"></div><figcaption><div class="cap">재학습 후 검증 웨이퍼 3장: thickness 입력, 모든 셀 목표, FCN 예측, 측정 셀 마스크.</div><div class="cap"><b>읽는 법.</b> 목표는 잡음이 많습니다. 측정 셀마다 0/1 라벨 하나뿐이라, Kriging이 고립된 0을 옅은 얼룩으로 만듭니다. 예측은 기저 불량률 근처의 매끄러운 장이고, 두께가 큰 위쪽으로 갈수록 조금 높아지며 hotspot 위치에서 뚜렷하게 움푹 들어갑니다(wafer 939, 아래 가운데). 오른쪽 열의 마스크를 더 이상 복사하지 않습니다. 잡음 섞인 라벨 하나하나가 아니라 그 밑의 불량률을 예측하는 모델이 귀속 분석에 필요한 모델입니다.</div></figcaption></figure>
+  <h3>재학습 후 벤치마크</h3>
+  <div class="tablewrap"><table><thead><tr><th>방법</th><th class='num'>충실도 · thk</th><th class='num'>충실도 · hot</th><th class='num'>β̂ thk (정답 +1)</th><th class='num'>β̂ hot (정답 −2.5)</th><th class='num'>부호</th><th class='num'>τ</th><th class='num'>y 프로파일</th><th class='num'>Sanity</th><th class='num'>평균 순위</th></tr></thead><tbody><tr><td><b>OCC-0</b></td><td class='num'>+0.693</td><td class='num'>+0.211</td><td class='num'>+0.09 확률</td><td class='num'>-0.36 확률</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.86</td><td class='num'>0.28</td><td class='num'><b>3.08</b></td></tr>
+<tr><td><b>OCC-mean</b></td><td class='num'>+0.801</td><td class='num'>+0.207</td><td class='num'>+1.02</td><td class='num'>-1.95</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.93</td><td class='num'>0.42</td><td class='num'><b>3.08</b></td></tr>
+<tr><td><b>IG</b></td><td class='num'>+0.815</td><td class='num'>+0.210</td><td class='num'>+1.06</td><td class='num'>-1.98</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.91</td><td class='num'>0.42</td><td class='num'><b>3.08</b></td></tr>
+<tr><td><b>SHAP-map</b></td><td class='num'>+0.100</td><td class='num'>+0.207</td><td class='num'>+0.03</td><td class='num'>-1.94</td><td class='num'>2/2</td><td class='num'>+1.00</td><td class='num'>+0.45</td><td class='num'>0.23</td><td class='num'><b>2.83</b></td></tr>
+<tr class="hl"><td><b>SHAP-pipe</b></td><td class='num'>+0.752</td><td class='num'>+0.205</td><td class='num'>+1.00</td><td class='num'>-1.95</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.95</td><td class='num'>0.37</td><td class='num'><b>2.92</b></td></tr></tbody></table></div>
+  <div class="tablewrap"><table><thead><tr><th>방법</th><th class='num'>충실도 · thk</th><th class='num'>충실도 · hot</th><th class='num'>β̂ thk (정답 +1)</th><th class='num'>β̂ hot (정답 −2.5)</th><th class='num'>부호</th><th class='num'>τ</th><th class='num'>y 프로파일</th><th class='num'>Sanity</th><th class='num'>평균 순위</th></tr></thead><tbody><tr><td><b>OCC-0</b></td><td class='num'>+0.259</td><td class='num'>+0.181</td><td class='num'>+0.06 확률</td><td class='num'>-0.03 확률</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.31</td><td class='num'>0.23</td><td class='num'><b>2.25</b></td></tr>
+<tr><td><b>OCC-mean</b></td><td class='num'>+0.378</td><td class='num'>+0.180</td><td class='num'>+0.25</td><td class='num'>-0.22</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.75</td><td class='num'>0.21</td><td class='num'><b>3.08</b></td></tr>
+<tr><td><b>IG</b></td><td class='num'>+0.501</td><td class='num'>+0.176</td><td class='num'>+0.25</td><td class='num'>-0.24</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.61</td><td class='num'>0.25</td><td class='num'><b>2.58</b></td></tr>
+<tr><td><b>SHAP-map</b></td><td class='num'>+0.105</td><td class='num'>+0.200</td><td class='num'>+0.01</td><td class='num'>-0.32</td><td class='num'>2/2</td><td class='num'>+1.00</td><td class='num'>+0.52</td><td class='num'>0.13</td><td class='num'><b>3.33</b></td></tr>
+<tr class="hl"><td><b>SHAP-pipe</b></td><td class='num'>+0.481</td><td class='num'>+0.203</td><td class='num'>+0.24</td><td class='num'>-0.31</td><td class='num'>2/2</td><td class='num'>+0.33</td><td class='num'>+0.70</td><td class='num'>0.20</td><td class='num'><b>3.75</b></td></tr></tbody></table></div>
+  <p class="foot">위 표: 3채널 모델. 아래 표: 누수 변수 E_sum이 들어간 4채널 모델. 재학습 후 T가 1에 가까워서 보정이 효과 크기를 거의 바꾸지 않습니다.</p>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/19_compare.png" alt="" loading="lazy"></div><figcaption><div class="cap">재학습 전(회색)과 후(색)를 방법별로 6개 기준에서 비교했습니다. 3채널 모델입니다.</div><div class="cap"><b>읽는 법.</b> SHAP-map을 빼면 모든 방법이 크게 좋아집니다. SHAP-pipe의 thickness 충실도는 +0.05에서 +0.75로, thickness 효과는 +0.41에서 +1.00로(정답 +1.0) 올라갑니다. OCC-mean과 IG도 비슷한 수준에 도달합니다. OCC-0은 충실도는 좋아지지만 여전히 효과를 틀린 척도로 보고합니다. SHAP-map은 낮게 남는데, 모든 웨이퍼가 같은 물리 웨이퍼라서 다른 웨이퍼의 지도로 바꿔도 거의 같은 지도가 들어가 "빠진 채널"이 "있는 채널"과 별로 다르지 않기 때문입니다.</div></figcaption></figure>
+  <div class="callout info"><p><b>판정에서 바뀐 점.</b> 귀속 방법을 고르는 것보다 모델을 바로잡는 것이 더 중요했습니다. 모델이 공정을 학습하자 OCC-mean, IG, SHAP-pipe가 거의 같은 답을 내고, 평균 순위 차이도 좁아졌습니다(SHAP-pipe 3.33, OCC-mean 3.08, IG 2.83, OCC-0 2.67). SHAP-pipe는 여전히 전체 1위이고 위치 프로파일이 가장 좋으며(3채널 모델만 보면 sanity 기준 때문에 OCC-mean과 IG가 근소하게 앞섭니다), 예측을 정확히 나누고 원시 측정값 단위로 정의되는 유일한 방법입니다. 재학습 후에는 좋은 방법들의 sanity 값이 모두 올라가는데, 거의 선형인 모델은 가중치가 무작위여도 입력 모양을 닮은 귀속값을 내기 때문이라 이 기준의 변별력이 약해집니다.</p></div>
+  <div class="callout"><p><b>4채널 모델은 여전히 E_sum에 오염됨.</b> E_sum이 입력에 있으면 모델이 예측의 대부분을 E_sum으로 처리해서, thickness 효과가 약 +0.24, hotspot이 약 −0.31로 떨어지고 위치 상관도 +0.70로 내려갑니다. 모든 방법이 같은 결과를 내므로 이는 모델의 성질입니다. E_sum은 반드시 빼야 합니다.</p></div>
+</section>
+
+<section id="final">
+  <div class="secnum">08</div>
+  <h2>최종 SHAP-pipe 결과</h2>
+  <p>최종 수치는 재학습한 3채널 모델 기준입니다. 비교를 위해 캡스톤 설정의 추정치를 옆에 함께 적었습니다.</p>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/20_shap_before_after.png" alt="" loading="lazy"></div><figcaption><div class="cap">SHAP-pipe 재학습 전(위, 캡스톤 설정)과 후(아래, 모든 셀 목표). 1~3열: 모든 측정 셀의 귀속값 vs 실제 기여도. 4열: y 방향 thickness 위치 프로파일과 동시 95% 밴드.</div><div class="cap"><b>읽는 법.</b> 위: thickness와 cd는 기울기 없는 구름, hotspot은 부분적인 대각선, 위치 프로파일은 평평합니다. 아래: thickness 점들이 빨간 항등선 위에 놓이고(전체 셀 ρ +0.78), hotspot은 조금 완만한 기울기로 선을 따르며, 위치 프로파일이 모든 행에서 좁은 밴드 안에서 실제 tilt를 따라갑니다.</div></figcaption></figure>
+  <h3>Feature Impact · 재학습 3채널 모델, 검증 웨이퍼 120장</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>채널</th><th class="num">FI(c) = E|φ| [95% CI]</th><th class="num">β̂ 재학습 후 [95% CI]</th><th class="num">β̂ 캡스톤 설정</th><th class="num">실제 β</th><th class="num">SD당 (추정)</th><th class="num">SD당 (정답)</th><th>확인</th></tr></thead>
+    <tbody><tr><td>thickness_mean</td><td class='num'>0.1344 [0.1319, 0.1370]</td><td class='num'><b>+0.98</b> [+0.96, +1.00]</td><td class='num'>+0.33</td><td class='num'>+1.000</td><td class='num'>+0.116</td><td class='num'>+0.118</td><td><span class="tag good">부호 일치</span> · 구간이 0 제외</td></tr>
+<tr><td>hotspot_sum</td><td class='num'>0.1159 [0.1079, 0.1251]</td><td class='num'><b>-1.95</b> [-2.00, -1.90]</td><td class='num'>-2.38</td><td class='num'>-2.500</td><td class='num'>-0.376</td><td class='num'>-0.482</td><td><span class="tag good">부호 일치</span> · 구간이 0 제외</td></tr>
+<tr><td>cd_mean</td><td class='num'>0.0037 [0.0035, 0.0039]</td><td class='num'><b>-0.53</b> [-0.57, -0.50]</td><td class='num'>+11.52</td><td class='num'>-1.785</td><td class='num'>-0.003</td><td class='num'>-0.009</td><td><span class="tag good">부호 일치</span> · 구간이 0 제외</td></tr></tbody></table></div>
+  <ul>
+    <li><b>thickness</b>: +0.98 vs +1.00. 구간이 좁고 정답에 거의 닿습니다. 재학습 전에는 +0.33였습니다.</li>
+    <li><b>hotspot</b>: -1.95 vs −2.50으로 약 20% 작고, 이 항목만은 캡스톤 설정 모델이 더 가까웠습니다(-2.38). 모든 셀 목표 자체가 Kriging으로 만들어져서 hotspot의 불량률 하락이 주변 셀로 퍼지고, 그래서 모델이 단위당 효과를 더 완만하게 배우기 때문입니다.</li>
+    <li><b>cd</b>: 이제 부호(음수)가 맞습니다. SD당 효과는 추정과 정답 모두 아주 작습니다.</li>
+    <li>SD당 순위: hotspot > thickness ≫ cd로 정답과 같은 순서입니다.</li>
+  </ul>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/17_boot_fcn_3ch_dense.png" alt="" loading="lazy"></div><figcaption><div class="cap">재학습 후 보정된 SHAP-pipe 효과의 부트스트랩 분포와 실제 계수(빨강).</div><div class="cap"><b>읽는 법.</b> 재학습 전(캡스톤 설정)에는 thickness가 +0.33 근처였는데, 이제 분포 전체가 +1.0 바로 옆에 있고 폭도 훨씬 좁습니다. hotspot은 분명한 음수이지만 −2.5에는 못 미칩니다.</div></figcaption></figure>
+  <figure class="fig"><div class="figwide"><img class="figimg" src="figs_ko/21_shap_maps_dense.png" alt="" loading="lazy"></div><figcaption><div class="cap">재학습 후 검증 웨이퍼 한 장: 채널별 입력, 실제 기여도, 모든 셀의 SHAP-pipe 귀속값.</div><div class="cap"><b>읽는 법.</b> thickness: 귀속값이 실제 기여도의 위아래 tilt를 재현합니다. hotspot: 정답과 같은 파란 지점을 조금 번진 형태로 짚습니다. cd: 실제 기여가 아주 작고(약 ±0.015 logit), 귀속값도 비슷하게 작지만 매끄럽게 뭉개진 모양입니다. 모델이 보기 전에 Kriging이 cd 채널을 평활하기 때문입니다.</div></figcaption></figure>
+  <h3>Location Impact</h3>
+  <p>재학습 후 SHAP-pipe의 thickness 프로파일은 동시 95% 밴드 기준으로 30개 행 중 30개에서 유의하게 0과 다르고, 실제 tilt와의 상관이 +0.95입니다. 웨이퍼의 78%에서 서로 다른 셀을 가리키던 캡스톤의 단일 argmax 픽셀을, 검정하고 재현할 수 있는 영역과 방향으로 바꾼 것입니다.</p>
+</section>
+
+<section id="limits">
+  <div class="secnum">09</div>
+  <h2>한계와 다음 단계</h2>
+  <ul>
+    <li><b>약한 신호.</b> 실제 p를 알아도 라벨 구분 AUC가 0.584입니다. 이 합성 데이터의 공정 효과가 작아서, 어떤 모델이든 예측 점수는 높게 나올 수 없습니다.</li>
+    <li><b>Kriging이 hotspot을 묽게 만듦.</b> 점 결함이 주변 셀로 퍼져서 단위당 효과가 약 20% 과소추정됩니다. hotspot을 보간하지 않은 점 개수 채널로 두는 방식을 시험해 볼 만합니다.</li>
+    <li><b>여전히 물리 웨이퍼는 1장.</b> 무작위 크기 추출로 밀도와 점 구성은 달라졌지만, 모든 웨이퍼가 같은 공정 필드를 공유합니다. 웨이퍼 간 변동은 시뮬레이터가 필요합니다.</li>
+    <li><b>학습 1회.</b> 구간에 모델 시드 간 변동이 빠져 있습니다. 시드를 여러 개로 하면 비교가 더 단단해집니다.</li>
+    <li><b>라벨 극성.</b> failure = 1이 약 89%라서 라벨이 "양품"을 뜻할 수도 있습니다. 그렇다면 부호는 바뀌지만 방법 비교 결과는 바뀌지 않습니다.</li>
+    <li><b>계산 비용.</b> SHAP-pipe는 조합과 참조마다 Kriging을 다시 돌려서, 노트북 CPU로 웨이퍼 120장에 약 2분 걸립니다.</li>
+  </ul>
+</section>
+
+<section id="repro">
+  <div class="secnum">10</div>
+  <h2>재현</h2>
+  <div class="math">TAG=random NMIN=20 NMAX=200 python extension/attribution/prep.py
+TAG=random python extension/attribution/train.py
+TAG=random python extension/attribution/attrib.py
+TAG=random python extension/attribution/attrib_pipeline.py
+TAG=random NW=120 python extension/attribution/bench.py
+python extension/attribution/summarize.py
+TAG=dense python extension/attribution/prep.py; TAG=dense python extension/attribution/train.py
+TAG=dense NW=120 python extension/attribution/bench.py; TAG=dense python extension/attribution/attrib_pipeline.py
+TAG=dense python extension/attribution/summarize.py
+TAG=random python extension/attribution/viz.py all            <span class="c">// FIG_LANG=ko → 한국어 그림</span>
+python extension/attribution/build_report.py</div>
+</section>
+</main>
+</div>

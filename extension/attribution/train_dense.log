@@ -1,0 +1,3 @@
+fcn_4ch: valid soft-BCE 0.3405 (constant baseline 0.3436) | corr(pred, target) 0.233 | label AUC at measured cells 0.568 | AUC(measured vs not) 0.472
+fcn_3ch: valid soft-BCE 0.3404 (constant baseline 0.3436) | corr(pred, target) 0.232 | label AUC at measured cells 0.577 | AUC(measured vs not) 0.516
+done

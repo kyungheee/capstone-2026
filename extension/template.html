@@ -1,0 +1,610 @@
+<meta charset="utf-8">
+<title>Wafer RCA to Recipe</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: long-form engineering report, sticky contents rail on desktop, single column on phones.
+   Palette: cool silicon greys biased to indigo; indigo = model/decision, amber = spec risk, teal = yield gain. */
+:root{
+  --bg:#f5f6f9; --surface:#ffffff; --sunk:#eceef4; --fg:#151a24; --muted:#5a6377; --line:#d9dce6;
+  --accent:#3542b8; --accent-soft:#e4e6fa; --amber:#b86e00; --amber-soft:#fbefdc; --teal:#0f7b6c; --teal-soft:#dcf2ee;
+  --font-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-display:"Space Grotesk","IBM Plex Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1219; --surface:#171b25; --sunk:#1e2330; --fg:#e7e9f0; --muted:#9aa2b5; --line:#2b3142;
+  --accent:#8f9bff; --accent-soft:#252b52; --amber:#f0a540; --amber-soft:#3a2a12; --teal:#4cc9b4; --teal-soft:#13302b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1219; --surface:#171b25; --sunk:#1e2330; --fg:#e7e9f0; --muted:#9aa2b5; --line:#2b3142;
+  --accent:#8f9bff; --accent-soft:#252b52; --amber:#f0a540; --amber-soft:#3a2a12; --teal:#4cc9b4; --teal-soft:#13302b; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}.toc{display:none}}
+.toc{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-top:40px;font-size:13px}
+.toc b{display:block;font-family:var(--font-display);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:4px 0 4px 10px;border-left:2px solid var(--line)}
+.toc a:hover,.toc a:focus-visible{color:var(--accent);border-left-color:var(--accent);outline:none}
+.toc a.sub{padding-left:22px;font-size:12px}
+main{min-width:0}
+header.hero{padding:48px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,4.4vw,44px);line-height:1.18;margin:10px 0 14px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-family:var(--font-display);font-weight:600;font-size:clamp(22px,2.8vw,28px);line-height:1.3;margin:0 0 12px;text-wrap:balance}
+h3{font-size:18px;font-weight:600;margin:28px 0 8px;text-wrap:balance}
+p{margin:0 0 12px;max-width:72ch}
+.lede{font-size:18px;color:var(--muted);max-width:68ch}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-top:16px}
+section{padding:44px 0 8px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:none}
+.secnum{font-family:var(--font-mono);font-size:12px;color:var(--muted);letter-spacing:.05em}
+code,.mono{font-family:var(--font-mono);font-size:.88em}
+code{background:var(--sunk);padding:1px 5px;border-radius:4px}
+a{color:var(--accent)}
+ul{padding-left:20px;margin:0 0 12px;max-width:72ch}
+li{margin:4px 0}
+.refs{font-size:14px;max-width:80ch}
+.refs li{margin:8px 0;line-height:1.6}
+
+.findings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:20px 0 8px}
+.finding{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.finding .k{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.finding .v{font-weight:600;line-height:1.45}
+.finding .d{font-size:14px;color:var(--muted);line-height:1.55}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:11px;padding:1px 7px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.tag.good{background:var(--teal-soft);color:var(--teal)}
+.tag.info{background:var(--accent-soft);color:var(--accent)}
+
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:20px 0}
+.flow .st{flex:1 1 150px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.flow .st.new{border-color:var(--accent);background:var(--accent-soft)}
+.flow .st b{display:block;font-family:var(--font-display);font-size:15px}
+.flow .st span{font-size:13px;color:var(--muted);line-height:1.5;display:block}
+.flow .arrow{align-self:center;color:var(--muted);font-family:var(--font-mono)}
+@media (max-width:640px){.flow .arrow{display:none}}
+
+.callout{border-left:3px solid var(--amber);background:var(--amber-soft);padding:12px 16px;border-radius:0 6px 6px 0;margin:16px 0;max-width:76ch}
+.callout.info{border-left-color:var(--accent);background:var(--accent-soft)}
+.callout.good{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout p:last-child{margin-bottom:0}
+.callout b{color:var(--fg)}
+
+.math{font-family:var(--font-mono);font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:12px 0 16px;overflow-x:auto;white-space:pre;line-height:1.75}
+.math .c{color:var(--muted)}
+
+.tablewrap{overflow-x:auto;margin:12px 0 18px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;font-weight:600;color:var(--muted);background:var(--sunk);letter-spacing:.02em}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-family:var(--font-mono);font-size:13px}
+td.wrap{white-space:normal;min-width:220px}
+tr.hl td{background:var(--accent-soft)}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+@media (max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 10px 6px;min-width:0}
+.fig .cap{font-size:12.5px;color:var(--muted);padding:4px 4px 2px;line-height:1.5}
+.fig .ttl{font-size:13px;font-weight:600;padding:2px 4px 0}
+.plot{width:100%;height:300px}
+.plot.sq{height:auto;aspect-ratio:1/1;max-width:100%}
+.plot.tall{height:340px}
+
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--sunk);padding:4px;border-radius:8px;margin:8px 0}
+.seg button{font:inherit;font-size:13px;border:none;background:transparent;color:var(--muted);padding:6px 12px;border-radius:6px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+.problem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 16px;font-size:14.5px;margin:10px 0 18px;max-width:80ch}
+.problem dt{color:var(--muted);font-family:var(--font-mono);font-size:12px;padding-top:3px}
+.problem dd{margin:0}
+@media (max-width:640px){.problem{grid-template-columns:minmax(0,1fr)}.problem dt{padding-top:8px}}
+.foot{font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="shell">
+<nav class="toc" aria-label="목차">
+  <b>Contents</b>
+  <a href="#summary">요약</a>
+  <a href="#prior">기존 연구</a>
+  <a href="#eda">데이터셋 EDA 재검토</a>
+  <a class="sub" href="#eda-structure">생성 구조 복원</a>
+  <a class="sub" href="#eda-vars">변수별 공간 특성</a>
+  <a class="sub" href="#eda-caveats">확장 전에 짚을 점</a>
+  <a href="#logic">확장 논리</a>
+  <a class="sub" href="#logic-candidates">후보 비교</a>
+  <a class="sub" href="#logic-gap">선행 연구와의 차이</a>
+  <a class="sub" href="#logic-formulation">문제 정식화</a>
+  <a class="sub" href="#logic-hyp">가설과 실험 설계</a>
+  <a href="#frame">프로토타입 실험</a>
+  <a class="sub" href="#p1">P1 수율 인지 APC</a>
+  <a class="sub" href="#p2">P2 계측 샘플링 계획</a>
+  <a class="sub" href="#p3">P3 수율 손실 예산</a>
+  <a href="#cnn">CNN 모델과의 연결</a>
+  <a href="#roadmap">로드맵과 한계</a>
+  <a href="#repro">재현 방법</a>
+  <a href="#refs">참고문헌</a>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">Capstone 2026 · Research extension</div>
+  <h1>원인 지도에서 레시피로: 공간 RCA를 공정 최적화 문제로 확장하기</h1>
+  <p class="lede">기존 연구는 CNN과 occlusion attribution으로 어떤 공정 변수가 웨이퍼의 어느 위치에서 불량을 만드는지 설명했습니다. 이 확장은 그 다음 질문을 다룹니다. 그래서 장비 노브를 어떻게 돌려야 하는지, 어디를 몇 점 계측해야 하는지, 어떤 원인부터 잡아야 하는지입니다.</p>
+  <div class="meta"><span>Dataset · ELWVB wafer_site_data.csv</span><span>40,000 sites × 13 cols</span><span>Analysis · extension/analysis.py</span><span>2026-11-29</span></div>
+</header>
+
+<section id="summary">
+  <div class="secnum">00</div>
+  <h2>요약</h2>
+  <p>기존 파이프라인은 <b>측정 → 예측 → 해석</b>에서 멈춥니다. 산업 현장에서 값이 생기는 지점은 그 다음 단계인 <b>결정과 실행</b>입니다. 이번 확장은 RCA 결과를 제약이 있는 최적화 문제의 입력으로 쓰는 처방형(prescriptive) 단계를 추가합니다.</p>
+  <div class="flow" role="list">
+    <div class="st" role="listitem"><b>Measure</b><span>사이트 계측 (cd, thickness, hotspot)</span></div><div class="arrow">→</div>
+    <div class="st" role="listitem"><b>Predict</b><span>CNN 분할 모델 f<sub>θ</sub> · 불량 확률 지도</span></div><div class="arrow">→</div>
+    <div class="st" role="listitem"><b>Explain</b><span>I(c), (i*, j*) 원인·위치 귀속</span></div><div class="arrow">→</div>
+    <div class="st new" role="listitem"><b>Decide</b><span>제약 최적화: 보정량, 계측 위치, 개선 우선순위</span></div><div class="arrow">→</div>
+    <div class="st new" role="listitem"><b>Act</b><span>APC/R2R 레시피 반영, 다음 웨이퍼로 피드백</span></div>
+  </div>
+  <div class="callout good"><p><b>주 연구 문제.</b> 후보 다섯 가지를 실행 가능성, 검증 가능성, 기존 연구와의 연속성, 변별력으로 걸렀을 때 모두 만족하는 것은 <b>RCA 민감도 기반 계측 사이트 선정</b>입니다. "원인 분석에 필요한 곳을 잰다"는 문제로, 근거와 정식화, 가설은 <a href="#logic">3장</a>에 있습니다.</p></div>
+  <div class="findings">
+    <div class="finding"><span class="k">EDA</span><span class="v">40,000행은 흩어진 점이 아니라 200×200 격자 웨이퍼 1장입니다</span><span class="d">x, y가 각각 200개 등간격 값입니다. 기존 연구의 가상 웨이퍼 1,000장은 같은 웨이퍼를 40점씩 나눈 것이므로 웨이퍼 간 변동이 없습니다.</span></div>
+    <div class="finding"><span class="k">EDA</span><span class="v">p_defect = σ(−E_true)이고, E_true는 네 변수의 선형식으로 R² 0.998까지 복원됩니다</span><span class="d">E_true는 공정 변수가 아니라 타깃의 logit입니다. 기존 결과에서 E_sum의 영향도가 가장 컸던 것은 정보 누수로 설명됩니다.</span></div>
+    <div class="finding"><span class="k">EDA</span><span class="v">라벨 극성을 확인해야 합니다</span><span class="d">failure=1 비율이 89.5%이고, hotspot과 웨이퍼 edge에서 오히려 failure가 낮습니다. failure=1을 양품으로 읽으면 세 현상이 모두 현장 상식과 맞습니다.</span></div>
+    <div class="finding"><span class="k">P1 · APC</span><span class="v">두께 tilt 보정으로 spec 이탈 25.6% → 0.4%</span><span class="d">수율 인지 보정은 균일도 보정보다 평균 p를 0.12%p 더 올리지만, 이 데이터에서 두께가 수율에 미치는 영향은 작습니다.</span></div>
+    <div class="finding"><span class="k">P2 · 계측</span><span class="v">D-optimal 13점이 무작위 40점과 비슷한 성능</span><span class="d">보정 후 spec 이탈 0.66% vs 0.54%이고 계측 사이트는 1/3입니다. 중심부에 몰린 9점 계획은 이탈률 11.9%로 실패합니다.</span></div>
+    <div class="finding"><span class="k">P3 · 우선순위</span><span class="v">설명 가능한 손실의 91%가 hotspot입니다</span><span class="d">hotspot 제거 +0.90%p, tilt +0.05%p, edge +0.04%p, CD 0.00%p. hotspot은 공간적으로 완전 무작위라 레시피가 아니라 검사·파티클 관리로 풀어야 합니다.</span></div>
+  </div>
+</section>
+
+<section id="prior">
+  <div class="secnum">01</div>
+  <h2>기존 연구 요약</h2>
+  <p>ELWVB 합성 데이터를 40점씩 묶어 가상 웨이퍼 1,000장을 만들고, 30×30 격자로 집계한 뒤 feature map에 Kriging 보간을 적용했습니다. FCN, U-Net과 각각의 CBAM 변형을 BCE+Dice 손실로 학습했고, occlusion으로 전역 영향도 I(c)와 최대 영향 위치 (i*, j*)를 계산했습니다.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Model</th><th class="num">IoU</th><th class="num">F1</th><th class="num">AP</th><th class="num">AUC</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>FCN</td><td class="num">0.8169</td><td class="num">0.8992</td><td class="num">0.8686</td><td class="num">0.9871</td></tr>
+      <tr><td>FCN_CBAM</td><td class="num">0.8111</td><td class="num">0.8957</td><td class="num">0.8755</td><td class="num">0.9893</td></tr>
+      <tr><td>UNet_CBAM</td><td class="num">0.8017</td><td class="num">0.8899</td><td class="num">0.8695</td><td class="num">0.9864</td></tr>
+      <tr><td>UNet</td><td class="num">0.7959</td><td class="num">0.8863</td><td class="num">0.8635</td><td class="num">0.9808</td></tr>
+    </tbody></table></div>
+  <p>영향도는 E_sum (+0.0324) &gt; thickness_mean (+0.0273) &gt; cd_mean (+0.0010) &gt; hotspot_sum (−0.0022) 순이었습니다. 보고서는 hotspot의 음의 영향도를 변수 간 상관이나 합성 데이터 구조로 해석했고, 실데이터 검증과 SHAP·IG 같은 정교한 귀속 방법을 후속 과제로 남겼습니다. 아래 EDA는 이 해석을 데이터 생성 구조로 직접 검증합니다.</p>
+</section>
+
+<section id="eda">
+  <div class="secnum">02</div>
+  <h2>데이터셋 EDA 재검토</h2>
+  <p>최적화 문제를 세우려면 무엇이 조절 가능한 노브이고, 무엇이 결과이며, 무엇이 통제 불가능한 외란인지부터 구분해야 합니다. 그래서 상관 분석에 그치지 않고 데이터 생성 구조를 역으로 복원했습니다.</p>
+
+  <div class="grid4" id="eda-maps"></div>
+  <p class="foot">200×200 사이트를 8×8 블록 평균으로 25×25로 줄여 그렸습니다. hotspot은 블록 안에 hotspot 사이트가 하나라도 있으면 1입니다.</p>
+
+  <h3 id="eda-structure">생성 구조 복원</h3>
+  <p>p_defect의 logit과 E_true의 상관계수는 정확히 −1입니다. 즉 <code>p_defect = σ(−E_true)</code>이고, E_true는 다음 식으로 거의 완벽하게 설명됩니다.</p>
+  <div class="math">E_true ≈ −1.884 + 1.785·cd − 1.000·thickness + 2.500·hotspot + 0.463·r² + ε
+<span class="c">  R² = 0.9978,  ε: sd 0.023, 매끄러운 공간장 (lag 20칸 자기상관 0.72)</span>
+thickness ≈ 0.500 + 0.200·y + η
+<span class="c">  R² = 0.971,   η: sd 0.020, 공간 자기상관 ≈ 0 (백색잡음)</span>
+logit p50_mc ≈ 2.385 + 0.200·y − 0.463·r²
+<span class="c">  R² = 0.978,   hotspot이 없는 추세 모델의 사후 중앙값. p95와의 logit 차이 0.047</span></div>
+  <div class="grid2">
+    <div class="fig"><div class="ttl">logit을 움직이는 크기 (hotspot 외 사이트, 표준편차)</div><div id="eda-contrib" class="plot"></div><div class="cap">계수 × 변수 표준편차. thickness와 edge(r²)가 비슷하고, cd는 계수가 커 보여도 변동이 작아 영향이 거의 없습니다. hotspot은 2% 사이트에서 logit을 평균 2.5 낮춥니다.</div></div>
+    <div class="fig"><div class="ttl">공간 자기상관 (x 방향 lag)</div><div id="eda-acf" class="plot"></div><div class="cap">cd는 주기적 패턴(음의 상관이 나타남), thickness 잔차와 hotspot은 자기상관이 없습니다. 1 lag = 0.01.</div></div>
+  </div>
+
+  <h3>CNN 귀속 결과와의 대조</h3>
+  <p>복원한 식은 기존 CNN 귀속 결과와 방향이 모두 일치합니다. 모델이 데이터를 제대로 학습했다는 근거입니다.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>변수</th><th class="num">CNN I(c)</th><th class="num">실제 logit 계수</th><th>해석</th></tr></thead>
+    <tbody>
+      <tr><td>E_sum</td><td class="num">+0.0324</td><td class="num">−1 (정의상)</td><td class="wrap">E_true 자체가 타깃의 logit이라 가장 큰 영향도는 당연한 결과입니다. 공정 노브가 아닙니다.</td></tr>
+      <tr><td>thickness_mean</td><td class="num">+0.0273</td><td class="num">+1.000</td><td class="wrap">두꺼울수록 p 증가. 방향과 순위가 맞습니다.</td></tr>
+      <tr><td>cd_mean</td><td class="num">+0.0010</td><td class="num">−1.785 (실효 0.009)</td><td class="wrap">변동폭이 매우 작아 실효 영향이 거의 0입니다. CNN이 작게 본 것이 맞습니다.</td></tr>
+      <tr><td>hotspot_sum</td><td class="num">−0.0022</td><td class="num">−2.500</td><td class="wrap">사이트 단위로는 가장 강한 변수입니다. 2% 사이트에만 있어 평균하면 작아집니다. 음의 부호는 실제 구조입니다.</td></tr>
+    </tbody></table></div>
+
+  <h3 id="eda-vars">변수별 공간 특성과 현장 대응</h3>
+  <div class="grid2">
+    <div class="fig"><div class="ttl">y 방향 프로파일</div><div id="eda-prof-y" class="plot"></div><div class="cap">thickness는 y에 대해 선형 tilt(기울기 0.2)입니다. 성막·CMP 장비의 전형적인 기울기 시그니처로, 존 보정으로 제거할 수 있습니다.</div></div>
+    <div class="fig"><div class="ttl">반경 방향 프로파일 (hotspot 제외)</div><div id="eda-prof-r" class="plot"></div><div class="cap">r이 커질수록 p가 낮아집니다. r은 √(x²+y²)/√2로 정규화되어 있고 데이터 영역은 정사각형입니다.</div></div>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>변수</th><th>관측된 구조</th><th>현장 대응</th><th>최적화에서의 역할</th></tr></thead>
+    <tbody>
+      <tr><td>thickness</td><td class="wrap">선형 tilt + 백색잡음 (sd 0.020)</td><td class="wrap">성막 다중 존 히터, CMP 존 압력</td><td><span class="tag info">결정 변수</span></td></tr>
+      <tr><td>cd</td><td class="wrap">주기 패턴, FFT 피크 (1, 5): x 방향 약 5주기. sd 0.005</td><td class="wrap">노광 필드 시그니처, dose 보정</td><td><span class="tag info">결정 변수 후보</span> 실효 영향 ≈ 0</td></tr>
+      <tr><td>hotspot</td><td class="wrap">810개(2.03%), Clark–Evans R = 1.00 (완전 무작위)</td><td class="wrap">파티클·국소 결함</td><td><span class="tag warn">외란</span> 검사로 대응</td></tr>
+      <tr><td>r² (edge)</td><td class="wrap">반경에 따른 이차 추세</td><td class="wrap">edge 효과</td><td><span class="tag warn">외란</span> 두께로 보상 가능</td></tr>
+      <tr><td>E_true</td><td class="wrap">−logit(p_defect)</td><td class="wrap">없음 (잠재 상태)</td><td><span class="tag warn">사용 금지</span> 누수</td></tr>
+      <tr><td>p_mle, p50/p95_mc</td><td class="wrap">적합 모델 출력과 MC 사후 분위수</td><td class="wrap">불확실성 정보</td><td><span class="tag info">강건 제약</span>에 활용</td></tr>
+    </tbody></table></div>
+
+  <h3 id="eda-caveats">확장 전에 짚을 점</h3>
+  <div class="callout"><p><b>1. 정보 누수.</b> E_true는 결과 변수의 logit입니다. 예측 성능과 영향도 순위에서 E_sum을 빼고 다시 평가해야 공정 변수만의 설명력이 나옵니다. 최적화의 결정 변수로는 쓸 수 없습니다.</p></div>
+  <div class="callout"><p><b>2. 웨이퍼 간 변동 부재.</b> 40,000행은 웨이퍼 1장의 200×200 격자입니다. 이를 40점씩 나눈 1,000장은 같은 웨이퍼의 부분 표본이라 서로 독립이 아닙니다. 테스트 IoU는 웨이퍼 간 일반화가 아니라 같은 웨이퍼 안의 보간 성능에 가깝습니다. 아래 P2에서는 이 웨이퍼를 기준으로 tilt·bowl·offset을 흔든 시뮬레이터를 만들어 이 공백을 메웁니다.</p></div>
+  <div class="callout"><p><b>3. 라벨 극성 가설.</b> 아래 세 현상은 failure=1을 불량으로 읽으면 어색하고, 양품으로 읽으면 자연스럽습니다.</p>
+    <ul><li>failure=1 비율 89.5%: 불량률로는 비현실적, 수율로는 현실적</li>
+    <li>hotspot 사이트의 failure 비율 46.9% vs 일반 90.4%: hotspot이 수율을 낮춘다고 보면 자연스러움</li>
+    <li>edge로 갈수록 failure 감소: 현장에서 흔한 edge 수율 저하와 같은 방향</li></ul>
+    <p>데이터 작성자에게 확인이 필요합니다. 이 문서는 <b>H1(failure=1 = 양품, 평균 p = 수율)</b>을 기본으로 최적화하고, 문자 그대로의 해석인 <b>H0</b> 결과도 함께 제시합니다. 최적화 틀은 같고 목적함수 부호만 바뀝니다.</p></div>
+</section>
+
+<section id="logic">
+  <div class="secnum">03</div>
+  <h2>확장 논리: 어떤 최적화 문제를 풀어야 하는가</h2>
+  <p>"RCA 결과로 최적화를 한다"는 말은 여러 문제로 읽힐 수 있습니다. 그래서 먼저 <b>연구로서 성립하는 최적화 문제의 조건</b>을 정하고, 후보를 그 조건으로 걸렀습니다. 이 구성은 예측 모델의 가치를 예측 정확도가 아니라 그 예측으로 내린 결정의 품질로 평가해야 한다는 처방 분석(prescriptive analytics) 관점을 따릅니다 [1, 2].</p>
+
+  <h3 id="logic-criteria">성립 조건 네 가지</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>조건</th><th>질문</th><th>왜 필요한가</th></tr></thead>
+    <tbody>
+      <tr><td><b>C1 실행 가능성</b></td><td class="wrap">결정 변수를 현장이 실제로, 장비 개조 없이 바꿀 수 있는가</td><td class="wrap">산업 활용이라는 요구 조건 자체입니다</td></tr>
+      <tr><td><b>C2 검증 가능성</b></td><td class="wrap">이 데이터로 "결정을 바꾸면 결과가 어떻게 되는지"를 정답과 비교할 수 있는가</td><td class="wrap">검증할 수 없는 최적해는 결과가 아니라 주장입니다</td></tr>
+      <tr><td><b>C3 연속성</b></td><td class="wrap">기존 연구(CNN, 귀속 분석, Kriging 전처리)의 산출물을 입력으로 쓰는가</td><td class="wrap">확장 연구라는 서사가 성립합니다</td></tr>
+      <tr><td><b>C4 변별력</b></td><td class="wrap">방법 간 차이가 측정 가능한 크기로 나올 것이 예상되는가</td><td class="wrap">유의미한 결과가 나올지에 대한 답입니다</td></tr>
+    </tbody></table></div>
+
+  <h3 id="logic-candidates">후보 비교</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>후보 문제</th><th>C1 실행</th><th>C2 검증</th><th>C3 연속</th><th>C4 변별</th><th>판단 근거</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td><b>계측 사이트 선정</b><br>어디를 몇 점 잴까</td><td><span class="tag good">높음</span></td><td><span class="tag good">높음</span></td><td><span class="tag good">높음</span></td><td><span class="tag good">높음</span></td><td class="wrap">계측 레시피만 바꾸면 됩니다. 200×200 조밀한 정답이 있어 어떤 계획이든 시뮬레이션할 수 있습니다. 기존 연구의 무작위 40점 + Kriging이 바로 이 문제의 한 해입니다. 예비 실험에서 계획 간 spec 이탈 차이가 0.5%~11.9%로 컸습니다.</td></tr>
+      <tr><td>존 두께 보정 (APC)</td><td><span class="tag info">중간</span></td><td><span class="tag warn">낮음</span></td><td><span class="tag good">높음</span></td><td><span class="tag warn">낮음</span></td><td class="wrap">장비 제어 연동이 필요하고, 개입(DOE) 데이터가 없어 복원한 생성식으로만 평가됩니다. 수율 효과가 +0.1%p 수준입니다.</td></tr>
+      <tr><td>R2R 드리프트 제어</td><td><span class="tag info">중간</span></td><td><span class="tag warn">낮음</span></td><td><span class="tag info">중간</span></td><td><span class="tag info">미정</span></td><td class="wrap">웨이퍼 시계열이 없습니다. 데이터는 웨이퍼 1장입니다.</td></tr>
+      <tr><td>반사실 역설계 (불량을 없애는 최소 입력 변화)</td><td><span class="tag warn">낮음</span></td><td><span class="tag info">중간</span></td><td><span class="tag good">높음</span></td><td><span class="tag info">미정</span></td><td class="wrap">feature map 변화를 실제 장비 노브로 옮기는 모형이 없으면 실행할 수 없습니다.</td></tr>
+      <tr><td>hotspot 검사 자원 배분</td><td><span class="tag good">높음</span></td><td><span class="tag good">높음</span></td><td><span class="tag info">중간</span></td><td><span class="tag warn">낮음</span></td><td class="wrap">hotspot이 공간적으로 완전 무작위라 어떤 배분도 무작위 검사를 이기지 못합니다.</td></tr>
+    </tbody></table></div>
+  <div class="callout good"><p><b>결론.</b> 네 조건을 모두 만족하는 것은 <b>계측 사이트 선정</b>뿐입니다. 이것을 본 연구의 주 최적화 문제로 두고, 존 보정(P1)은 같은 민감도 지도를 쓰는 응용 사례로, 손실 예산(P3)은 우선순위 근거로 배치합니다.</p></div>
+
+  <h3 id="logic-gap">선행 연구와의 차이</h3>
+  <p>웨이퍼 계측 샘플링은 이미 활발한 분야입니다. 다만 기존 연구는 대부분 <b>측정한 프로파일을 얼마나 잘 복원하는가</b>를 목적함수로 둡니다.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>연구</th><th>결정</th><th>목적함수</th><th>본 연구와의 관계</th></tr></thead>
+    <tbody>
+      <tr><td>Krause 등 2008 [3]</td><td class="wrap">GP 공간장의 센서 위치</td><td class="wrap">선택·비선택 위치 간 상호정보량. 탐욕법으로 (1−1/e) 근사 보장</td><td class="wrap">알고리즘의 이론적 기반. 비교 기준선</td></tr>
+      <tr><td>Susto 등 2020 [4]</td><td class="wrap">런마다 계측할 웨이퍼 사이트 (동적 샘플링)</td><td class="wrap">웨이퍼 프로파일 복원 정확도를 유지하며 사이트 수 최소화</td><td class="wrap">산업 문제 설정의 직접 선례. 비교 기준선</td></tr>
+      <tr><td>McLoone 등 [5]</td><td class="wrap">과거 계측 데이터 기반 사이트 선정 (FSCA)</td><td class="wrap">전체 사이트 분산 설명력</td><td class="wrap">데이터 기반 선정의 선례</td></tr>
+      <tr><td>Han 등 2025 [6]</td><td class="wrap">어느 웨이퍼를 계측할지</td><td class="wrap">온라인 GP 예측 불확실성</td><td class="wrap">불확실성 기반 적응 샘플링</td></tr>
+      <tr><td>Kang 등 2009, 2011 [7, 8]</td><td class="wrap">가상 계측과 R2R 연동</td><td class="wrap">VM 예측 정확도와 제어 성능</td><td class="wrap">계측 → 제어 연결의 산업 선례</td></tr>
+      <tr class="hl"><td><b>본 연구</b></td><td class="wrap">웨이퍼 내 계측 사이트</td><td class="wrap"><b>불량 지도 예측과 원인 판단의 품질</b> (재구성 오차가 아님)</td><td class="wrap">RCA 모델의 공간 민감도 β<sub>c</sub>(s)를 샘플링 가중치로 사용</td></tr>
+    </tbody></table></div>
+  <p>즉 기여는 <b>"원인 분석에 필요한 곳을 잰다"</b>입니다. 이는 모델을 예측 오차가 아닌 결정 오차로 학습·평가하자는 Smart Predict-then-Optimize [2]와, 다른 분야에서 제안된 결정 중심 센싱 [9]의 관점을 웨이퍼 RCA에 적용한 것입니다. 이 조합을 다룬 웨이퍼 분야 선행 연구는 이번 검색 범위에서는 찾지 못했습니다. 문헌 조사를 더 해서 확인해야 합니다.</p>
+
+  <h3 id="logic-formulation">문제 정식화</h3>
+  <div class="math"><span class="c">// V: 후보 사이트 집합,  S ⊆ V: 계측할 사이트,  n: 웨이퍼당 계측 예산</span>
+<span class="c">// x̂_c(s | S): S만 재고 추정한 변수 c의 값,  β_c(s): RCA 단계에서 얻은 위치별 민감도</span>
+
+minimize_{S ⊆ V, |S| ≤ n}   E_wafer [ Σ_s  Σ_c  β_c(s)² · Var( x_c(s) | S ) ]
+<span class="c">// = 불량 logit 예측 분산의 합.  β ≡ 1 이면 일반 Kriging 분산 기준(A-optimal)과 같아짐</span>
+
+평가 (결정 품질):   Q(S) = { 불량 지도 IoU,  원인 순위 일치도,  보정 후 spec 이탈 }</div>
+  <dl class="problem">
+    <dt>왜 β 가중인가</dt><dd>불량 확률 예측 오차는 1차 근사로 Σ<sub>c</sub> β<sub>c</sub>(s)·(x̂<sub>c</sub> − x<sub>c</sub>)입니다. 민감도가 큰 위치와 변수의 오차만 결과를 바꾸므로, 그곳의 불확실성을 먼저 줄이는 것이 맞습니다.</dd>
+    <dt>β는 어디서 오나</dt><dd>기존 연구의 귀속 분석(I<sub>c</sub>(i, j))이나 공간 변동 계수 모형에서 옵니다. <b>RCA 결과가 최적화의 입력이 되는 지점</b>이고, 기존 연구와 확장을 잇는 연결 고리입니다.</dd>
+    <dt>풀이</dt><dd>목적함수가 사이트를 더할수록 감소폭이 줄어드는 형태라 탐욕적 선택이 표준입니다 [3]. 웨이퍼마다 순차적으로 고르는 적응형 버전으로도 확장할 수 있습니다 [4, 6].</dd>
+  </dl>
+
+  <h3 id="logic-hyp">가설과 실험 설계</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>가설</th><th>실험</th><th>판정 기준</th><th>예비 근거</th></tr></thead>
+    <tbody>
+      <tr><td class="wrap"><b>H1</b> 설계된 계획은 무작위 40점(기존 연구)과 같은 품질을 절반 이하의 점 수로 달성한다</td><td class="wrap">n = 5~49, 계획 6종(무작위, 표준 링, maximin, MI 탐욕 [3], D-optimal, β 가중) 비교</td><td class="wrap">무작위 40점의 품질에 도달하는 최소 n</td><td class="wrap"><span class="tag good">있음</span> D-opt 13점 ≈ 무작위 40점 (이탈 0.66% vs 0.54%)</td></tr>
+      <tr><td class="wrap"><b>H2</b> 민감도가 공간적으로 불균일하면 β 가중 계획이 분산 기준 계획보다 결정 품질이 높고, 균일하면 같다</td><td class="wrap">edge 민감도를 키운 시나리오와 균일 시나리오를 생성식에 주입</td><td class="wrap">두 시나리오에서 품질 차이의 부호와 크기</td><td class="wrap"><span class="tag info">없음</span> 이 데이터의 β는 균일. "같다"가 나와야 정상</td></tr>
+      <tr><td class="wrap"><b>H3</b> 복원 오차로 매긴 계획 순위와 결정 품질로 매긴 순위가 다르다</td><td class="wrap">같은 계획들을 두 기준으로 순위화, 순위 상관 계산</td><td class="wrap">Kendall τ &lt; 1이고 순위가 바뀌는 계획의 존재</td><td class="wrap"><span class="tag info">부분</span> 중심 집중 9점: 평균 p는 최고, 이탈은 최악</td></tr>
+      <tr><td class="wrap"><b>H4</b> 샘플링이 바뀌면 기존 CNN의 원인 판단(I(c) 순위)도 바뀐다</td><td class="wrap">계획별로 Kriging → FCN → 귀속 분석을 다시 수행</td><td class="wrap">I(c) 순위와 (i*, j*)의 계획 간 안정성</td><td class="wrap"><span class="tag info">없음</span> 기존 노트북 복원 필요</td></tr>
+    </tbody></table></div>
+  <p>웨이퍼가 1장뿐이라는 한계는 시뮬레이터로 보완합니다. 복원한 생성식에 웨이퍼별 offset, tilt, bowl 변동과 무작위 hotspot을 넣어 웨이퍼 집단을 만들고, 평균과 95분위로 보고합니다. 변동 크기는 가정이므로 민감도 분석을 함께 둡니다.</p>
+
+  <h3 id="logic-value">산업 현장에서의 의미</h3>
+  <ul>
+    <li><b>KPI가 명확합니다.</b> 결과가 "웨이퍼당 계측 점 수 대 불량 예측 품질" 곡선으로 나옵니다. 계측은 사이클 타임과 장비 비용에 직결되므로, 같은 품질에서 점 수를 줄이는 것은 바로 비용 절감입니다 [4, 6].</li>
+    <li><b>도입 장벽이 낮습니다.</b> 계측 레시피의 좌표 목록만 바꾸면 되고, 공정 조건은 건드리지 않습니다. 잘못되어도 수율 위험이 없습니다.</li>
+    <li><b>RCA가 일회성 보고서에서 운영 도구가 됩니다.</b> 원인 분석에서 나온 민감도 지도가 다음 웨이퍼의 계측 위치를 정하고, 그 계측이 다시 원인 분석의 입력이 됩니다.</li>
+    <li><b>제어로 이어집니다.</b> 같은 β 지도가 P1 존 보정의 기울기로 쓰입니다. 계측 최적화가 검증되면, 실제 장비 데이터를 확보했을 때 제어 최적화로 넘어가는 경로가 열립니다.</li>
+  </ul>
+  <div class="callout info"><p><b>예상 결과와 정직한 한계.</b> H1은 예비 실험으로 이미 방향이 확인되어 유의미한 결과가 나올 가능성이 높습니다. H2는 이 합성 데이터에서 "차이 없음"이 정답이므로, β 가중의 이점은 주입 시나리오로만 보일 수 있습니다. 실데이터 적용 시 이 부분이 가장 큰 검증 과제입니다.</p></div>
+</section>
+
+<section id="frame">
+  <div class="secnum">04</div>
+  <h2>프로토타입 실험</h2>
+  <p>아래는 3장의 논리를 세우기 전에 돌린 예비 실험입니다. P2가 주 문제(계측 사이트 선정)의 예비 근거이고, P1과 P3은 보조 결과입니다. RCA가 답한 질문은 "무엇이, 어디서"였습니다. 현장에서 바로 이어지는 질문은 세 가지입니다. 각 질문을 결정 변수, 목적, 제약이 있는 최적화 문제로 정의했습니다.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>현장 질문</th><th>결정 변수</th><th>목적</th><th>핵심 제약</th><th>풀이</th></tr></thead>
+    <tbody>
+      <tr><td><b>P1</b></td><td class="wrap">장비 노브를 얼마나 돌릴까</td><td class="wrap">존 보정량 u ∈ ℝ⁷ (반경 존 5 + tilt 2)</td><td class="wrap">기대 수율 최대화</td><td class="wrap">두께 spec(확률 제약), 평균 두께 창, 구동 한계</td><td>SLSQP</td></tr>
+      <tr><td><b>P2</b></td><td class="wrap">어디를 몇 점 계측할까</td><td class="wrap">계측 사이트 집합 S, |S| = n</td><td class="wrap">시그니처 추정 분산 최소화 (D-optimal)</td><td class="wrap">계측 예산 n</td><td>Greedy</td></tr>
+      <tr><td><b>P3</b></td><td class="wrap">어떤 원인부터 잡을까</td><td class="wrap">개선 과제 선택</td><td class="wrap">회복 가능한 수율 손실</td><td class="wrap">통제 가능성(노브 vs 외란)</td><td>반사실 분해</td></tr>
+    </tbody></table></div>
+  <p>세 문제는 하나의 루프로 묶입니다. P2가 정한 위치에서 계측하고, 시그니처를 추정하고, P1이 보정량을 정하고, P3이 남은 손실 중 레시피로 풀 수 없는 부분을 다른 조치로 돌립니다.</p>
+
+  <h3 id="p1">P1 · 수율 인지 APC: 존 두께 보정</h3>
+  <dl class="problem">
+    <dt>현장 맥락</dt><dd>기존 APC/R2R은 보통 두께를 목표값에 균일하게 맞추는 것을 목표로 합니다. 수율 모델이 있으면 spec 안에서 수율이 가장 높은 두께 분포를 직접 고를 수 있습니다.</dd>
+    <dt>구동기 모델</dt><dd>Δt(s) = Σ<sub>k</sub> u<sub>k</sub>·φ<sub>k</sub>(s). φ는 반경 r = 0, 0.25, 0.5, 0.75, 1.0 중심의 가우시안 링 5개(폭 0.16)와 x, y 선형 tilt 2개입니다.</dd>
+    <dt>서로게이트</dt><dd>누수 변수 E_true를 뺀 로지스틱 회귀: logit p = β₀ + β<sub>cd</sub>·cd + β<sub>t</sub>·t + β<sub>h</sub>·hotspot + β<sub>r</sub>·r². 실행은 이 서로게이트로 하고, 평가는 복원한 실제 생성식으로 합니다.</dd>
+  </dl>
+  <div class="math"><span class="c">// 결정 변수 u ∈ ℝ⁷, 사이트 s, 두께의 보정 가능한 부분 t̄(s)</span>
+maximize    (1/|S|) Σₛ σ( β₀ + β_t·(t̄(s) + Φ(s)u) + β_r·r²(s) + β_cd·cd(s) )
+subject to  LSL + z·σ_η ≤ t̄(s) + Φ(s)u ≤ USL − z·σ_η      ∀s   <span class="c">// 확률 제약: 잡음 σ_η = 0.020</span>
+            |mean_s(t̄ + Φu) − T| ≤ δ                              <span class="c">// 평균 두께 창 (소자 특성 요구)</span>
+            |u_k| ≤ 0.25                                          <span class="c">// 구동 한계</span>
+<span class="c">// LSL 0.35, USL 0.65, T 0.50, δ 0.01, z 2.0. p ≈ 0.9 영역에서 σ는 오목 → 목적함수가 오목, 볼록 최적화 문제</span></div>
+
+  <h3>서로게이트 계수와 실제 생성식</h3>
+  <div class="fig"><div id="sur-coef" class="plot"></div><div class="cap">점은 추정값, 막대는 부트스트랩 200회 95% 구간, 마름모는 복원한 실제 계수입니다. 모든 실제값이 구간 안에 있습니다. cd 구간이 0을 포함하므로, cd 보정은 수율 관점에서 우선순위가 아닙니다.</div></div>
+
+  <h3>시나리오 비교</h3>
+  <div class="tablewrap"><table id="p1-table"></table></div>
+  <div class="seg" role="group" aria-label="시나리오 선택" id="p1-seg"></div>
+  <div class="grid2">
+    <div class="fig"><div class="ttl" id="p1-dt-ttl">보정량 Δt</div><div id="p1-dt" class="plot sq"></div></div>
+    <div class="fig"><div class="ttl">보정 후 사이트 확률 p</div><div id="p1-p" class="plot sq"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="fig"><div class="ttl">보정 후 y 방향 두께 프로파일</div><div id="p1-ty" class="plot tall"></div><div class="cap">S1은 tilt를 지우고 평평하게 만듭니다. S2는 tilt를 지운 뒤에도 spec 경계 안에서 일부러 두께 분포를 만듭니다.</div></div>
+    <div class="fig"><div class="ttl">보정 후 반경 방향 두께 프로파일</div><div id="p1-tr" class="plot tall"></div><div class="cap">H1의 S2는 edge 쪽을 두껍게 만들어 edge 수율 저하(r² 항)를 보상합니다. H0의 S2′은 반대 방향입니다.</div></div>
+  </div>
+  <div class="callout good"><p><b>결과 해석.</b> 지금 상태(S0)의 가장 큰 문제는 수율이 아니라 <b>spec 이탈 25.6%</b>입니다. tilt만 지워도(S1) 이탈이 0%가 됩니다. 수율 인지 보정(S2)은 이탈 0.4%를 감수하고 평균 p를 89.49%에서 89.66%로 올립니다. 개선 폭이 작은 이유는 이 데이터에서 두께의 logit 계수가 1.0이고, 보정 가능한 두께 범위가 ±0.15 정도이기 때문입니다.</p></div>
+  <div class="grid2">
+    <div class="fig"><div class="ttl">평균 두께 창 δ와 수율의 교환 관계</div><div id="p1-pareto" class="plot"></div><div class="cap">δ를 넓히면(목표 두께를 옮길 수 있으면) 수율이 거의 선형으로 오릅니다. δ 0.01당 약 +0.08%p. 목표 두께는 소자 특성과 함께 정해야 하는 값이라, 이 곡선은 공정·소자 부서 간 협의 자료가 됩니다.</div></div>
+    <div class="fig"><div class="ttl">확률 제약 여유 z와 spec 이탈 (δ = 0.05)</div><div id="p1-chance" class="plot"></div><div class="cap">z = 0이면 이탈 8.1%, z = 2이면 0.51%, z = 3이면 0.06%. 수율 비용은 0.01%p 이하입니다. 확률 제약은 사실상 공짜인 안전장치입니다.</div></div>
+  </div>
+  <p><b>강건성.</b> 부트스트랩 서로게이트 40개로 각각 최적화해 실제 생성식으로 평가하면 평균 p는 <span class="mono" id="p1-robust"></span>입니다. 해가 spec 경계와 평균 두께 창에 의해 결정되므로 계수 오차에 둔감합니다. 반대로 말하면, 이 문제에서 정밀한 예측 모델보다 <b>정확한 제약과 구동기 영향 함수</b>가 더 중요합니다.</p>
+
+  <h3 id="p2">P2 · 계측 샘플링 계획: 어디를 몇 점 잴까</h3>
+  <dl class="problem">
+    <dt>현장 맥락</dt><dd>계측은 시간과 장비를 쓰므로 웨이퍼당 5~49점 정도만 잽니다. 기존 연구는 무작위 40점 + Kriging을 썼고, 보간이 공간을 지나치게 매끄럽게 만든다는 한계를 직접 언급했습니다.</dd>
+    <dt>문제</dt><dd>두께 시그니처 t̄(s) = a₀ + a<sub>x</sub>x + a<sub>y</sub>y + b·r²를 추정할 때, n개 사이트로 정보 행렬 det(F<sub>S</sub>ᵀF<sub>S</sub>)를 최대화하는 S를 고릅니다(D-optimal). 탐욕 알고리즘으로 풉니다.</dd>
+    <dt>평가</dt><dd>이 웨이퍼를 기준으로 웨이퍼 간 변동을 가정한 시뮬레이터(offset sd 0.02, tilt·bowl sd 0.05, 계측 잡음 0.005)로 60장을 만들고, 계획별로 시그니처 추정 → P1 보정 → 실제 결과를 비교합니다. 변동 크기는 실데이터가 없어 둔 <b>가정</b>입니다.</dd>
+  </dl>
+  <div class="grid4" id="p2-plans"></div>
+  <p class="foot">D-optimal 계획은 정보가 가장 많은 모서리와 중심을 반복해서 고르므로 점이 겹쳐 보입니다. 실제 적용 시에는 같은 위치 반복 대신 근처 사이트로 분산합니다.</p>
+  <div class="grid2">
+    <div class="fig"><div class="ttl">계측 점 수 n과 시그니처 복원 오차</div><div id="p2-curve" class="plot"></div><div class="cap">RMSE는 로그 축입니다. D-optimal 6점(0.0122)이 무작위 13점(0.0128)과 비슷하고, 무작위 4점은 추정이 불안정합니다(0.26).</div></div>
+    <div class="fig"><div class="ttl">계획별 보정 후 spec 이탈 (60장 평균과 95분위)</div><div id="p2-oos" class="plot"></div><div class="cap">수율은 계획과 무관하게 89.63~89.68%로 거의 같습니다. 차이는 spec 이탈에서 납니다. 기준선: 오라클 0.41%, 보정 없음 26.3%.</div></div>
+  </div>
+  <div class="tablewrap"><table id="p2-table"></table></div>
+  <div class="callout info"><p><b>시사점.</b> 계측 위치를 설계하면 무작위 40점과 비슷한 제어 품질을 13점으로 얻습니다. 점 수보다 위치가 중요하다는 것은 중심부 9점(이탈 11.9%)과 D-optimal 9점(0.9%)의 차이로 드러납니다. 시그니처가 tilt·bowl처럼 저차 구조라면 Kriging으로 공간 전체를 보간하는 대신 저차 모델을 추정하는 편이 안정적입니다.</p></div>
+
+  <h3 id="p3">P3 · 수율 손실 예산: 무엇부터 고칠까</h3>
+  <p>복원한 생성식에서 원인 하나씩만 제거한 반사실(counterfactual) 수율을 계산했습니다. RCA의 영향도 순위를 "고치면 얼마가 돌아오는가"라는 의사결정 단위로 바꾼 것입니다.</p>
+  <div class="grid2">
+    <div class="fig"><div class="ttl">원인별 회복 가능 수율 (%p)</div><div id="p3-budget" class="plot"></div></div>
+    <div class="fig"><div class="ttl">hotspot 검사 커버리지와 회복 수율</div><div id="p3-cov" class="plot"></div><div class="cap">hotspot은 공간적으로 완전 무작위(Clark–Evans R = 1.00)라 위치를 예측해 골라 검사할 수 없습니다. 회복량은 커버리지에 정비례합니다.</div></div>
+  </div>
+  <div class="callout"><p><b>우선순위.</b> 측정된 변수로 설명되는 손실 약 0.99%p 가운데 0.90%p가 hotspot입니다. hotspot 사이트 하나당 p가 평균 0.45 떨어집니다. 이는 레시피가 아니라 파티클 관리, 인라인 검사, 리페어로 풀어야 하는 문제입니다. 두께 보정(P1)의 수율 효과는 0.05~0.17%p이고 주된 가치는 spec 준수입니다. 나머지 약 9.5%p는 측정 변수로 설명되지 않는 기저 손실이라, 추가 계측 항목을 찾는 것이 다음 RCA 과제입니다.</p></div>
+</section>
+
+<section id="cnn">
+  <div class="secnum">05</div>
+  <h2>CNN 모델과의 연결</h2>
+  <p>이 프로토타입은 투명성을 위해 로지스틱 서로게이트를 썼지만, 기존 연구의 CNN f<sub>θ</sub>를 그대로 최적화 안에 넣을 수 있습니다. CNN은 입력 feature map에 대해 미분 가능하므로 보정량에 대한 기울기를 바로 얻습니다.</p>
+  <div class="math">X(u) = X₀ + B·u                          <span class="c">// 구동기 영향 함수 B로 feature map의 thickness 채널을 변경</span>
+∂Yield/∂u = (1/HW) Σᵢⱼ ∂f_θ(X)ᵢⱼ/∂X · B    <span class="c">// autograd 한 번으로 계산</span>
+u* = argmax_u  mean f_θ(X(u))  s.t. spec, δ, |u| ≤ u_max</div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>기존 연구의 산출물</th><th>최적화에서의 쓰임</th><th>보완할 점</th></tr></thead>
+    <tbody>
+      <tr><td>I(c) 전역 영향도</td><td class="wrap">어떤 채널을 결정 변수로 둘지 고르는 선별 기준</td><td class="wrap">occlusion은 "채널 제거" 효과입니다. 최적화에는 작은 변화에 대한 민감도(기울기)가 필요합니다.</td></tr>
+      <tr><td>(i*, j*) 최대 영향 위치</td><td class="wrap">구동기 존 배치, 계측 후보 위치의 사전 정보</td><td class="wrap">Kriging 보간 위치일 수 있어 실제 계측점과 대조가 필요합니다.</td></tr>
+      <tr><td>예측 확률 지도 P̂</td><td class="wrap">목적함수 (기대 수율 = mean P̂)</td><td class="wrap">확률 보정(calibration)이 필요합니다. IoU가 높아도 확률이 틀리면 최적화가 틀립니다.</td></tr>
+      <tr><td>입력 채널 구성</td><td class="wrap">결정 변수와 외란의 분리</td><td class="wrap">E_sum 제외, hotspot은 외란 입력으로만 사용합니다.</td></tr>
+    </tbody></table></div>
+  <div class="callout info"><p><b>주의.</b> 학습 데이터 밖으로 노브를 옮기면 CNN 예측을 믿을 수 없습니다. 보정 범위를 학습 분포 안으로 제한하는 신뢰 영역 제약(예: |Δt| ≤ 관측 범위)이나 앙상블 분산 패널티를 함께 넣어야 합니다. 부트스트랩 결과에서 보았듯 제약이 해를 결정하는 구조라면 이 위험은 작아집니다.</p></div>
+</section>
+
+<section id="roadmap">
+  <div class="secnum">06</div>
+  <h2>로드맵과 한계</h2>
+  <h3>다음 단계</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>단계</th><th>내용</th><th>필요한 데이터</th></tr></thead>
+    <tbody>
+      <tr><td>1. 데이터 정합</td><td class="wrap">라벨 극성 확인, E_true 제외 재학습, 웨이퍼 단위 train/test 분할</td><td class="wrap">데이터 작성자 확인</td></tr>
+      <tr><td>2. 구동기 모델</td><td class="wrap">실제 장비의 존 영향 함수 φ<sub>k</sub> 추정 (DOE 웨이퍼)</td><td class="wrap">존 설정 변경 이력과 전후 두께 맵</td></tr>
+      <tr><td>3. R2R 루프</td><td class="wrap">EWMA·칼만 필터로 웨이퍼 간 drift를 추적하며 P1을 매 런 풀기</td><td class="wrap">로트·웨이퍼 시계열</td></tr>
+      <tr><td>4. 다목적 최적화</td><td class="wrap">수율, 계측 비용, 처리량, 소자 특성(목표 두께)을 함께 놓고 Pareto 면 제시</td><td class="wrap">비용 단가, 소자 spec</td></tr>
+      <tr><td>5. 적응형 계측</td><td class="wrap">P2를 웨이퍼마다 갱신 (사후 분산이 큰 곳을 추가 계측)</td><td class="wrap">계측 장비 레시피 권한</td></tr>
+      <tr><td>6. 현장 검증</td><td class="wrap">로트 분할 A/B로 보정 전후 수율 비교</td><td class="wrap">파일럿 라인</td></tr>
+    </tbody></table></div>
+  <h3>이 분석의 한계</h3>
+  <ul>
+    <li>합성 데이터 웨이퍼 1장에서 출발했습니다. 웨이퍼 간 변동 크기(P2 시뮬레이터)는 가정입니다.</li>
+    <li>수율 개선의 절대 크기(0.1~0.9%p)는 이 합성 데이터의 계수에 좌우됩니다. 일반화할 것은 숫자가 아니라 문제 구조와 비교 방법입니다.</li>
+    <li>데이터 영역은 정사각형이고 r은 정규화된 값입니다. 실제 원형 웨이퍼의 edge exclusion은 반영하지 않았습니다.</li>
+    <li>평가에 쓴 "실제 생성식"은 데이터에서 복원한 식(R² 0.998)이며, 남은 잔차장 ε(sd 0.023)은 그대로 포함했습니다.</li>
+    <li>H0/H1 중 어느 해석이 맞는지는 데이터 작성자 확인 전까지 열려 있습니다.</li>
+  </ul>
+</section>
+
+<section id="repro">
+  <div class="secnum">07</div>
+  <h2>재현 방법</h2>
+  <p>저장소 루트에서 실행하면 <code>extension/results.json</code>을 만들고, 이 페이지는 그 결과로 그려집니다. 시드는 2026으로 고정했습니다.</p>
+  <div class="math">pip install pandas numpy scipy scikit-learn
+python extension/analysis.py        <span class="c">// ≈ 25초, results.json 생성</span>
+python extension/build_html.py      <span class="c">// template.html + results.json → index.html</span></div>
+</section>
+<section id="refs">
+  <div class="secnum">08</div>
+  <h2>참고문헌</h2>
+  <ol class="refs">
+    <li>D. Bertsimas, N. Kallus. From Predictive to Prescriptive Analytics. <i>Management Science</i> 66(3):1025–1044, 2020. <a href="https://arxiv.org/abs/1402.5481">arXiv:1402.5481</a></li>
+    <li>A. N. Elmachtoub, P. Grigas. Smart “Predict, then Optimize”. <i>Management Science</i> 68(1):9–26, 2022. <a href="https://arxiv.org/abs/1710.08005">arXiv:1710.08005</a></li>
+    <li>A. Krause, A. Singh, C. Guestrin. Near-Optimal Sensor Placements in Gaussian Processes: Theory, Efficient Algorithms and Empirical Studies. <i>JMLR</i> 9:235–284, 2008. <a href="https://www.jmlr.org/papers/v9/krause08a.html">jmlr.org</a></li>
+    <li>G. A. Susto, M. Maggipinto, F. Zocco, S. McLoone. Induced Start Dynamic Sampling for Wafer Metrology Optimization. <i>IEEE Trans. Automation Science and Engineering</i> 17(1):418–432, 2020. DOI 10.1109/TASE.2019.2929193. <a href="https://automatica.dei.unipd.it/old/tl_files/utenti2/susto/publications/TASE_dynamicsampling_preprint.pdf">preprint</a></li>
+    <li>S. McLoone, A. Johnston, G. A. Susto. 웨이퍼 사이트 선정을 위한 Forward Selection Component Analysis (preprint, 서지 정보 확인 필요). <a href="https://research.unipd.it/retrieve/7ff54c42-f49a-4b07-9d94-c3733ef4474a/unpaywall-bitstream--1985244892.pdf">unipd.it</a></li>
+    <li>Han 외 (Moyne 등). 동적 샘플링을 위한 불확실성 정량화 온라인 Gaussian process. <i>IEEE Trans. Semiconductor Manufacturing</i>, 2025 (서지 정보 확인 필요). <a href="https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=958452">NIST</a></li>
+    <li>P. Kang, H. Lee, S. Cho 외. A virtual metrology system for semiconductor manufacturing. <i>Expert Systems with Applications</i> 36(10):12554–12561, 2009.</li>
+    <li>P. Kang 외. Virtual metrology for run-to-run control in semiconductor manufacturing. <i>Expert Systems with Applications</i> 38(3):2508–2522, 2011.</li>
+    <li>Decision-focused Sensing and Forecasting for Adaptive and Rapid Flood Response: An Implicit Learning Approach. <a href="https://arxiv.org/abs/2510.16015">arXiv:2510.16015</a></li>
+  </ol>
+  <p class="foot">[5], [6]은 검색 결과 요약으로 확인했고 원문을 열어 보지 않았습니다. 논문에 인용하기 전에 저자, 권호, 쪽을 원문으로 확인해야 합니다.</p>
+</section>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script id="data" type="application/json">/*__DATA__*/</script>
+<script>
+(function(){
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (v,d=3) => (v===null||v===undefined)?'–':Number(v).toFixed(d);
+let charts = [];   // [fn] re-rendered on theme change
+
+function base(extra){
+  const fg=css('--fg'), muted=css('--muted'), line=css('--line');
+  const l = {paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
+    font:{family:css('--font-body'), size:12, color:fg},
+    margin:{l:52,r:14,t:10,b:44}, showlegend:false,
+    xaxis:{gridcolor:line, zerolinecolor:line, linecolor:line, tickfont:{color:muted}, title:{font:{color:muted,size:12}}},
+    yaxis:{gridcolor:line, zerolinecolor:line, linecolor:line, tickfont:{color:muted}, title:{font:{color:muted,size:12}}},
+    legend:{orientation:'h', y:-0.22, font:{color:muted,size:11}},
+    hoverlabel:{font:{family:css('--font-mono')}}};
+  return deepMerge(l, extra||{});
+}
+function deepMerge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])){a[k]=deepMerge(a[k]||{},b[k])}else a[k]=b[k]}return a}
+const cfg = {displayModeBar:false, responsive:true};
+function draw(id, fn){ const f=()=>{ if(!$(id)) return; const [tr,ly]=fn(); Plotly.react(id,tr,ly,cfg) }; charts.push(f); f(); }
+
+const axis = Array.from({length:25},(_,i)=>-1+ (i+0.5)*(2/25));
+function heat(z, scale, opts){
+  opts=opts||{};
+  return [[{type:'heatmap', z, x:axis, y:axis, colorscale:scale, zsmooth:'best', zmin:opts.zmin, zmax:opts.zmax, zmid:opts.zmid,
+    colorbar:{thickness:8, len:0.9, outlinewidth:0, tickfont:{size:10,color:css('--muted')}},
+    hovertemplate:'x %{x:.2f}<br>y %{y:.2f}<br>%{z:.4f}<extra></extra>'}],
+    base({margin:{l:30,r:6,t:6,b:26}, xaxis:{showgrid:false, zeroline:false, tickvals:[-1,0,1]}, yaxis:{showgrid:false, zeroline:false, tickvals:[-1,0,1], scaleanchor:'x'}})];
+}
+const SEQ='Cividis', DIV=[[0,'#2c5ea8'],[0.5,'#f2f2f2'],[1,'#b4432f']];
+
+// ---------- EDA maps
+const mapsSpec=[['thickness','thickness',SEQ],['cd','cd (주기 패턴)',SEQ],['hotspot','hotspot 위치',[[0,'#1b2440'],[1,'#f0a540']]],['failure','failure 비율 (블록 평균)',SEQ]];
+$('eda-maps').innerHTML = mapsSpec.map(([k,t])=>`<div class="fig"><div class="ttl">${t}</div><div id="m-${k}" class="plot sq"></div></div>`).join('');
+mapsSpec.forEach(([k,t,s])=>draw('m-'+k,()=>{const h=heat(D.maps[k],s); if(k==='hotspot'){h[0][0].zsmooth=false; h[0][0].showscale=false} return h}));
+
+// ---------- contributions
+draw('eda-contrib',()=>{
+  const c=D.logit_sd_contrib, keys=['cd','smooth_resid','r2','thickness'], lab={cd:'cd',smooth_resid:'잔차장 ε',r2:'edge (r²)',thickness:'thickness'};
+  return [[{type:'bar',orientation:'h',y:keys.map(k=>lab[k]),x:keys.map(k=>c[k]),marker:{color:keys.map(k=>k==='thickness'?css('--accent'):css('--muted'))},
+    text:keys.map(k=>c[k].toFixed(3)),textposition:'outside',textfont:{color:css('--fg'),family:css('--font-mono')},cliponaxis:false,hovertemplate:'%{y}: %{x:.4f}<extra></extra>'}],
+    base({margin:{l:80,r:40},xaxis:{title:{text:'logit 표준편차 기여'},range:[0,0.15]}})];
+});
+// ---------- ACF
+draw('eda-acf',()=>{
+  const a=D.acf, cols=[['cd',css('--accent'),'cd'],['thickness_resid',css('--amber'),'thickness 잔차'],['hotspot',css('--teal'),'hotspot']];
+  const tr=cols.map(([k,c,n])=>({x:a.lags,y:a[k],name:n,mode:'lines+markers',line:{color:c,width:2},marker:{size:5}}));
+  tr.push({x:a.lags,y:D.E_model.resid_acf,name:'E 잔차 ε',mode:'lines+markers',line:{color:css('--muted'),dash:'dot',width:2},marker:{size:5}});
+  return [tr, base({showlegend:true,xaxis:{title:{text:'lag (격자 칸)'}},yaxis:{range:[-0.6,1.05]}})];
+});
+// ---------- profiles
+draw('eda-prof-y',()=>{
+  const p=D.profile_y;
+  return [[{x:p.x,y:p.thickness,name:'thickness',mode:'lines+markers',line:{color:css('--accent'),width:2},marker:{size:4}},
+           {x:p.x,y:p.p,name:'평균 p_defect',yaxis:'y2',mode:'lines',line:{color:css('--amber'),width:2,dash:'dot'}}],
+    base({showlegend:true,margin:{r:52},xaxis:{title:{text:'y'}},yaxis:{title:{text:'thickness'}},
+      yaxis2:{overlaying:'y',side:'right',tickformat:'.3f',showgrid:false,tickfont:{color:css('--muted')},linecolor:css('--line')}})];
+});
+draw('eda-prof-r',()=>{
+  const p=D.profile_r;
+  return [[{x:p.x,y:p.failure,name:'failure 비율',mode:'markers',marker:{color:css('--muted'),size:6}},
+           {x:p.x,y:p.p,name:'평균 p_defect',mode:'lines',line:{color:css('--amber'),width:2}}],
+    base({showlegend:true,xaxis:{title:{text:'정규화 반경 r'}},yaxis:{tickformat:'.3f'}})];
+});
+
+// ---------- surrogate
+draw('sur-coef',()=>{
+  const s=D.surrogate, idx=[1,2,3,4], lab={cd:'cd',thickness:'thickness',hotspot:'hotspot',r2:'edge (r²)'};
+  const names=idx.map(i=>lab[s.names[i]]);
+  return [[{x:idx.map(i=>s.est[i]),y:names,mode:'markers',name:'추정 (95% CI)',marker:{color:css('--accent'),size:9},
+      error_x:{type:'data',symmetric:false,array:idx.map(i=>s.hi[i]-s.est[i]),arrayminus:idx.map(i=>s.est[i]-s.lo[i]),color:css('--accent'),thickness:2,width:4}},
+    {x:idx.map(i=>s.truth[i]),y:names,mode:'markers',name:'실제 계수',marker:{color:css('--amber'),size:10,symbol:'diamond-open',line:{width:2}}}],
+    base({showlegend:true,height:260,margin:{l:80},xaxis:{title:{text:'logit 계수'},zeroline:true}})];
+});
+
+// ---------- P1 table
+const SC=D.P1.scenarios;
+const lab=['S0 현재','S1 균일도 APC','S2 수율 인지 (H1)','S2′ 수율 인지 (H0)'];
+$('p1-table').innerHTML = `<thead><tr><th>시나리오</th><th class="num">평균 p (%)</th><th class="num">Δ vs S0 (%p)</th><th class="num">spec 이탈 (%)</th><th class="num">평균 두께</th><th class="num">두께 sd</th><th>H1 기준</th><th>H0 기준</th></tr></thead><tbody>`+
+  SC.map((s,i)=>{const d=s.yield_H1-SC[0].yield_H1; const h1=i===0?'기준':(d>0?'<span class="tag good">수율 ↑</span>':'<span class="tag warn">수율 ↓</span>'); const h0=i===0?'기준':(d<0?'<span class="tag good">불량 ↓</span>':'<span class="tag warn">불량 ↑</span>');
+    return `<tr${i===2?' class="hl"':''}><td>${lab[i]}</td><td class="num">${fmt(s.yield_H1,3)}</td><td class="num">${i?(d>0?'+':'')+d.toFixed(3):'–'}</td><td class="num">${fmt(s.oos,2)}</td><td class="num">${fmt(s.mean_t,3)}</td><td class="num">${fmt(s.std_t,3)}</td><td>${h1}</td><td>${h0}</td></tr>`}).join('')+'</tbody>';
+$('p1-robust').textContent = `${D.P1.robust_boot.p5.toFixed(3)}% ~ ${D.P1.robust_boot.p95.toFixed(3)}%`;
+
+let cur=2;
+$('p1-seg').innerHTML = lab.map((l,i)=>`<button type="button" id="seg-${i}" aria-pressed="${i===cur}">${l}</button>`).join('');
+lab.forEach((_,i)=>$('seg-'+i).addEventListener('click',()=>{cur=i; lab.forEach((__,j)=>$('seg-'+j).setAttribute('aria-pressed',j===i)); drawP1()}));
+function drawP1(){
+  const s=SC[cur];
+  Plotly.react('p1-dt',...heat(s.dt_map,DIV,{zmin:-0.22,zmax:0.22,zmid:0}),cfg);
+  Plotly.react('p1-p',...heat(s.p_map,SEQ,{zmin:0.84,zmax:0.93}),cfg);
+  $('p1-dt-ttl').textContent = `보정량 Δt · ${lab[cur]}`;
+}
+charts.push(drawP1); drawP1();
+const scColors=()=>[css('--muted'),css('--accent'),css('--teal'),css('--amber')];
+function band(xs){const c=css('--amber'); return [
+  {x:xs,y:xs.map(()=>D.P1.spec.LSL),mode:'lines',name:'LSL/USL',line:{color:c,dash:'dash',width:1},hoverinfo:'skip'},
+  {x:xs,y:xs.map(()=>D.P1.spec.USL),mode:'lines',showlegend:false,line:{color:c,dash:'dash',width:1},hoverinfo:'skip'}]}
+draw('p1-ty',()=>{const c=scColors(); return [[...SC.map((s,i)=>({x:D.P1.y_x,y:s.t_y,name:lab[i],mode:'lines',line:{color:c[i],width:i===2?3:2}})),...band(D.P1.y_x)],
+  base({showlegend:true,legend:{y:1.02,yanchor:'bottom',x:0},margin:{t:64,b:44},xaxis:{title:{text:'y'}},yaxis:{title:{text:'두께'},range:[0.25,0.75]}})]});
+draw('p1-tr',()=>{const c=scColors(); return [[...SC.map((s,i)=>({x:D.P1.radial_x,y:s.t_radial,name:lab[i],mode:'lines',line:{color:c[i],width:i===2?3:2}})),...band(D.P1.radial_x)],
+  base({showlegend:true,legend:{y:1.02,yanchor:'bottom',x:0},margin:{t:64,b:44},xaxis:{title:{text:'정규화 반경 r'}},yaxis:{title:{text:'두께'},range:[0.25,0.75]}})]});
+draw('p1-pareto',()=>{const p=D.P1.pareto_delta; return [[
+  {x:p.map(d=>d.delta),y:p.map(d=>d.yield),name:'평균 p (%)',mode:'lines+markers',line:{color:css('--teal'),width:2.5},marker:{size:6}},
+  {x:p.map(d=>d.delta),y:p.map(d=>d.oos),name:'spec 이탈 (%)',yaxis:'y2',mode:'lines+markers',line:{color:css('--amber'),width:2,dash:'dot'},marker:{size:5}}],
+  base({showlegend:true,margin:{r:52},xaxis:{title:{text:'평균 두께 창 δ'}},yaxis:{title:{text:'평균 p (%)'}},
+    yaxis2:{overlaying:'y',side:'right',showgrid:false,title:{text:'이탈 (%)',font:{color:css('--muted'),size:12}},tickfont:{color:css('--muted')},range:[0,2]}})]});
+draw('p1-chance',()=>{const p=D.P1.chance_sweep; return [[
+  {x:p.map(d=>d.z),y:p.map(d=>d.oos),name:'spec 이탈 (%)',mode:'lines+markers',line:{color:css('--amber'),width:2.5},marker:{size:6}},
+  {x:p.map(d=>d.z),y:p.map(d=>d.yield),name:'평균 p (%)',yaxis:'y2',mode:'lines+markers',line:{color:css('--teal'),width:2,dash:'dot'},marker:{size:5}}],
+  base({showlegend:true,margin:{r:60},xaxis:{title:{text:'여유 z (σ_η 배수)'}},yaxis:{title:{text:'이탈 (%)'}},
+    yaxis2:{overlaying:'y',side:'right',showgrid:false,tickfont:{color:css('--muted')},range:[89.9,90.05],tickformat:'.2f'}})]});
+
+// ---------- P2
+const planOrder=['Center-heavy 9pt','Std 9pt (center+2 rings)','D-opt 9pt','D-opt 13pt'];
+$('p2-plans').innerHTML = planOrder.map((k,i)=>`<div class="fig"><div class="ttl">${k}</div><div id="plan-${i}" class="plot sq"></div></div>`).join('');
+planOrder.forEach((k,i)=>draw('plan-'+i,()=>{const p=D.P2.plans[k]; const dopt=k.startsWith('D-opt');
+  return [[{x:p.x,y:p.y,mode:'markers',marker:{size:10,color:dopt?css('--accent'):css('--muted'),line:{width:1.5,color:css('--surface')}},hovertemplate:'(%{x:.2f}, %{y:.2f})<extra></extra>'}],
+  base({margin:{l:30,r:8,t:8,b:26},xaxis:{range:[-1.1,1.1],tickvals:[-1,0,1],zeroline:false},yaxis:{range:[-1.1,1.1],tickvals:[-1,0,1],zeroline:false,scaleanchor:'x'},
+    shapes:[{type:'rect',x0:-1,y0:-1,x1:1,y1:1,line:{color:css('--line'),width:1.5},fillcolor:'rgba(0,0,0,0)'}]})]}));
+draw('p2-curve',()=>{const c=D.P2.budget_curve; return [[
+  {x:c.map(d=>d.n),y:c.map(d=>d.random),name:'무작위',mode:'lines+markers',line:{color:css('--muted'),width:2},marker:{size:6}},
+  {x:c.map(d=>d.n),y:c.map(d=>d.dopt),name:'D-optimal',mode:'lines+markers',line:{color:css('--accent'),width:2.5},marker:{size:6}}],
+  base({showlegend:true,xaxis:{title:{text:'계측 점 수 n'}},yaxis:{type:'log',title:{text:'두께 시그니처 RMSE'}}})]});
+const P2R=D.P2.results.slice().sort((a,b)=>a.oos-b.oos);
+draw('p2-oos',()=>{const r=P2R.slice().reverse(); return [[
+  {type:'bar',orientation:'h',y:r.map(d=>`${d.plan}`),x:r.map(d=>d.oos),name:'평균',
+    marker:{color:r.map(d=>d.plan.startsWith('D-opt')?css('--accent'):(d.plan.startsWith('Center')?css('--amber'):css('--muted')))},
+    error_x:{type:'data',symmetric:false,array:r.map(d=>d.oos_p95-d.oos),arrayminus:r.map(()=>0),color:css('--muted'),thickness:1.2,width:3},
+    hovertemplate:'%{y}<br>평균 %{x:.2f}%<extra></extra>'}],
+  base({margin:{l:170,r:14},xaxis:{type:'log',title:{text:'spec 이탈 (%) · 로그 축, 오차막대 = 95분위'}},yaxis:{tickfont:{size:11}},
+    shapes:[{type:'line',x0:D.P2.oracle.oos,x1:D.P2.oracle.oos,yref:'paper',y0:0,y1:1,line:{color:css('--teal'),dash:'dash',width:1.5}}]})]});
+$('p2-table').innerHTML=`<thead><tr><th>계측 계획</th><th class="num">점 수</th><th class="num">RMSE</th><th class="num">RMSE p95</th><th class="num">평균 p (%)</th><th class="num">이탈 (%)</th><th class="num">이탈 p95 (%)</th></tr></thead><tbody>`+
+  P2R.map(r=>`<tr${r.plan==='D-opt 13pt'?' class="hl"':''}><td>${r.plan}</td><td class="num">${r.n}</td><td class="num">${fmt(r.rmse,4)}</td><td class="num">${fmt(r.rmse_p95,4)}</td><td class="num">${fmt(r.yield,3)}</td><td class="num">${fmt(r.oos,2)}</td><td class="num">${fmt(r.oos_p95,2)}</td></tr>`).join('')+
+  `<tr><td>오라클 (시그니처를 정확히 앎)</td><td class="num">–</td><td class="num">0</td><td class="num">0</td><td class="num">${fmt(D.P2.oracle.yield,3)}</td><td class="num">${fmt(D.P2.oracle.oos,2)}</td><td class="num">–</td></tr>`+
+  `<tr><td>보정 없음</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">${fmt(D.P2.nocorr.yield,3)}</td><td class="num">${fmt(D.P2.nocorr.oos,2)}</td><td class="num">–</td></tr></tbody>`;
+
+// ---------- P3
+draw('p3-budget',()=>{const b=D.P3.budget.slice(1).sort((a,c)=>a.value-c.value);
+  return [[{type:'bar',orientation:'h',y:b.map(d=>d.factor),x:b.map(d=>d.value),
+    marker:{color:b.map(d=>d.factor.startsWith('Hotspot')?css('--amber'):(d.factor.includes('tilt')||d.factor.includes('Edge')?css('--accent'):css('--muted')))},
+    text:b.map(d=>'+'+d.value.toFixed(3)),textposition:'outside',cliponaxis:false,textfont:{family:css('--font-mono'),color:css('--fg')},hovertemplate:'%{y}: +%{x:.3f}%p<extra></extra>'}],
+  base({margin:{l:140,r:52},xaxis:{title:{text:'회복 가능 수율 (%p, H1 기준)'},range:[0,1.05]}})]});
+draw('p3-cov',()=>{const c=D.P3.coverage_curve; return [[{x:c.coverage.map(v=>v*100),y:c.recovered_pp,mode:'lines+markers',line:{color:css('--amber'),width:2.5},marker:{size:5},fill:'tozeroy',fillcolor:css('--amber-soft'),hovertemplate:'커버리지 %{x:.0f}%<br>+%{y:.3f}%p<extra></extra>'}],
+  base({xaxis:{title:{text:'검사·리페어 커버리지 (%)'}},yaxis:{title:{text:'회복 수율 (%p)'}}})]});
+
+// ---------- theme reactivity
+const rerender=()=>charts.forEach(f=>f());
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',rerender)}catch(e){}
+new MutationObserver(rerender).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
+</script>

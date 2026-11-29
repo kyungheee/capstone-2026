@@ -1,0 +1,18 @@
+
+===== fcn_3ch | |phi| share on unmeasured: {np.str_('cd_mean'): 0.91, np.str_('thickness_mean'): 0.96, np.str_('hotspot_sum'): 0.94}
+  cd_mean         FI 0.5072 [0.4879,0.5261]  slope +21.468 [+18.527,+24.532] truth -1.785
+  thickness_mean  FI 1.7195 [1.6723,1.7675]  slope +0.620 [+0.240,+0.992] truth 1.0
+  hotspot_sum     FI 0.5733 [0.5346,0.6123]  slope -4.426 [-4.647,-4.213] truth -2.5
+  LOC cd_mean         significant y-rows 3/30 {}
+  LOC thickness_mean  significant y-rows 28/30 {'corr_truth_rows': 0.136}
+  LOC hotspot_sum     significant y-rows 0/30 {}
+
+===== fcn_4ch | |phi| share on unmeasured: {np.str_('cd_mean'): 0.89, np.str_('thickness_mean'): 0.94, np.str_('hotspot_sum'): 0.93, np.str_('E_sum'): 0.91}
+  cd_mean         FI 0.4128 [0.3955,0.4290]  slope +4.461 [+1.962,+6.789] truth -1.785
+  thickness_mean  FI 2.1538 [2.0861,2.2243]  slope +2.821 [+2.463,+3.239] truth 1.0
+  hotspot_sum     FI 0.6505 [0.5946,0.7092]  slope -1.976 [-2.841,-1.102] truth -2.5
+  E_sum           FI 1.5828 [1.5237,1.6381]  slope +0.037 [-0.115,+0.161] truth None
+  LOC cd_mean         significant y-rows 3/30 {}
+  LOC thickness_mean  significant y-rows 29/30 {'corr_truth_rows': 0.566}
+  LOC hotspot_sum     significant y-rows 9/30 {}
+  LOC E_sum           significant y-rows 30/30 {}

@@ -1,0 +1,339 @@
+<meta charset="utf-8">
+<title>Spatial RCA Extension</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: long-form engineering report, sticky contents rail on desktop, single column on phones.
+   Palette: cool silicon greys biased to indigo; indigo = model/decision, amber = spec risk, teal = yield gain. */
+:root{
+  --bg:#f5f6f9; --surface:#ffffff; --sunk:#eceef4; --fg:#151a24; --muted:#5a6377; --line:#d9dce6;
+  --accent:#3542b8; --accent-soft:#e4e6fa; --amber:#b86e00; --amber-soft:#fbefdc; --teal:#0f7b6c; --teal-soft:#dcf2ee;
+  --font-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-display:"Space Grotesk","IBM Plex Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1219; --surface:#171b25; --sunk:#1e2330; --fg:#e7e9f0; --muted:#9aa2b5; --line:#2b3142;
+  --accent:#8f9bff; --accent-soft:#252b52; --amber:#f0a540; --amber-soft:#3a2a12; --teal:#4cc9b4; --teal-soft:#13302b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1219; --surface:#171b25; --sunk:#1e2330; --fg:#e7e9f0; --muted:#9aa2b5; --line:#2b3142;
+  --accent:#8f9bff; --accent-soft:#252b52; --amber:#f0a540; --amber-soft:#3a2a12; --teal:#4cc9b4; --teal-soft:#13302b; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}.toc{display:none}}
+.toc{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-top:40px;font-size:13px}
+.toc b{display:block;font-family:var(--font-display);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:4px 0 4px 10px;border-left:2px solid var(--line)}
+.toc a:hover,.toc a:focus-visible{color:var(--accent);border-left-color:var(--accent);outline:none}
+.toc a.sub{padding-left:22px;font-size:12px}
+main{min-width:0}
+header.hero{padding:48px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,4.4vw,44px);line-height:1.18;margin:10px 0 14px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-family:var(--font-display);font-weight:600;font-size:clamp(22px,2.8vw,28px);line-height:1.3;margin:0 0 12px;text-wrap:balance}
+h3{font-size:18px;font-weight:600;margin:28px 0 8px;text-wrap:balance}
+p{margin:0 0 12px;max-width:72ch}
+.lede{font-size:18px;color:var(--muted);max-width:68ch}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-top:16px}
+section{padding:44px 0 8px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:none}
+.secnum{font-family:var(--font-mono);font-size:12px;color:var(--muted);letter-spacing:.05em}
+code,.mono{font-family:var(--font-mono);font-size:.88em}
+code{background:var(--sunk);padding:1px 5px;border-radius:4px}
+a{color:var(--accent)}
+ul{padding-left:20px;margin:0 0 12px;max-width:72ch}
+li{margin:4px 0}
+.refs{font-size:14px;max-width:80ch}
+.refs li{margin:8px 0;line-height:1.6}
+
+.findings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:20px 0 8px}
+.finding{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.finding .k{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.finding .v{font-weight:600;line-height:1.45}
+.finding .d{font-size:14px;color:var(--muted);line-height:1.55}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:11px;padding:1px 7px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.tag.good{background:var(--teal-soft);color:var(--teal)}
+.tag.info{background:var(--accent-soft);color:var(--accent)}
+
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:20px 0}
+.flow .st{flex:1 1 150px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.flow .st.new{border-color:var(--accent);background:var(--accent-soft)}
+.flow .st b{display:block;font-family:var(--font-display);font-size:15px}
+.flow .st span{font-size:13px;color:var(--muted);line-height:1.5;display:block}
+.flow .arrow{align-self:center;color:var(--muted);font-family:var(--font-mono)}
+@media (max-width:640px){.flow .arrow{display:none}}
+
+.callout{border-left:3px solid var(--amber);background:var(--amber-soft);padding:12px 16px;border-radius:0 6px 6px 0;margin:16px 0;max-width:76ch}
+.callout.info{border-left-color:var(--accent);background:var(--accent-soft)}
+.callout.good{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout p:last-child{margin-bottom:0}
+.callout b{color:var(--fg)}
+
+.math{font-family:var(--font-mono);font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:12px 0 16px;overflow-x:auto;white-space:pre;line-height:1.75}
+.math .c{color:var(--muted)}
+
+.tablewrap{overflow-x:auto;margin:12px 0 18px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;font-weight:600;color:var(--muted);background:var(--sunk);letter-spacing:.02em}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-family:var(--font-mono);font-size:13px}
+td.wrap{white-space:normal;min-width:220px}
+tr.hl td{background:var(--accent-soft)}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+@media (max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 10px 6px;min-width:0}
+.fig .cap{font-size:12.5px;color:var(--muted);padding:4px 4px 2px;line-height:1.5}
+.fig .ttl{font-size:13px;font-weight:600;padding:2px 4px 0}
+.plot{width:100%;height:300px}
+.plot.sq{height:auto;aspect-ratio:1/1;max-width:100%}
+.plot.tall{height:340px}
+
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--sunk);padding:4px;border-radius:8px;margin:8px 0}
+.seg button{font:inherit;font-size:13px;border:none;background:transparent;color:var(--muted);padding:6px 12px;border-radius:6px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+.problem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 16px;font-size:14.5px;margin:10px 0 18px;max-width:80ch}
+.problem dt{color:var(--muted);font-family:var(--font-mono);font-size:12px;padding-top:3px}
+.problem dd{margin:0}
+@media (max-width:640px){.problem{grid-template-columns:minmax(0,1fr)}.problem dt{padding-top:8px}}
+.foot{font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="shell">
+<nav class="toc" aria-label="목차">
+  <b>Contents</b>
+  <a href="#summary">요약</a>
+  <a href="#needs">현장 RCA의 요구와 현재 연구</a>
+  <a href="#axes">확장 방안</a>
+  <a class="sub" href="#axis1">축 1 검증 가능한 귀속</a>
+  <a class="sub" href="#axis2">축 2 모듈 단위 귀속</a>
+  <a class="sub" href="#axis3">축 3 데이터 요구량</a>
+  <a class="sub" href="#axis4">축 4 향후 과제</a>
+  <a href="#pilot">예비 결과</a>
+  <a href="#framework">통합 프레임워크</a>
+  <a href="#plan">실험 계획과 평가</a>
+  <a href="#contrib">기대 기여와 위험</a>
+  <a href="#fix">기존 연구 보완 사항</a>
+  <a href="#refs">참고문헌</a>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">Capstone 2026 · RCA extension proposal</div>
+  <h1>공간 RCA 확장 제안: "어떤 변수가 어디서"에서 "어느 공정이, 얼마나 확실하게"로</h1>
+  <p class="lede">기존 연구는 CNN과 occlusion으로 어떤 공정 변수가 웨이퍼의 어느 위치에서 불량에 기여하는지 보였습니다. 이 제안은 같은 연구를 현장 엔지니어가 실제로 조치할 수 있는 RCA로 확장합니다. 원인을 공정 모듈 단위로 지목하고, 그 판단의 신뢰도를 제시하고, 그 판단에 필요한 데이터 양을 밝히는 것이 목표입니다.</p>
+  <div class="meta"><span>Base · CNN-Based Spatial Root Cause Analysis for Semiconductor Wafer Defect</span><span>Dataset · ELWVB</span><span>2026-11-29</span></div>
+</header>
+
+<section id="summary">
+  <div class="secnum">00</div>
+  <h2>요약</h2>
+  <p>현장의 RCA는 "thickness가 원인이다"에서 끝나지 않습니다. 엔지니어가 장비를 세우거나 레시피를 바꾸려면 <b>어느 공정 모듈의 문제인지</b>, <b>그 판단을 얼마나 믿을 수 있는지</b>, <b>그 결론을 내리기에 데이터가 충분한지</b>를 알아야 합니다. 기존 연구는 이 셋 중 어느 것도 아직 답하지 않습니다.</p>
+  <div class="findings">
+    <div class="finding"><span class="k">축 1</span><span class="v">검증 가능하고 신뢰도가 있는 귀속</span><span class="d">occlusion을 정답과 비교 가능한 방법(IG, 채널 Shapley, 공간 변동 계수 모형)으로 보완하고, 귀속 결과에 신뢰구간을 붙입니다.</span></div>
+    <div class="finding"><span class="k">축 2 · 핵심</span><span class="v">공정 모듈 단위의 시그니처 귀속</span><span class="d">불량 지도를 tilt, edge, 노광 필드, 점 결함 같은 모듈 시그니처로 분해해 "어느 공정이 원인인가"에 답합니다.</span></div>
+    <div class="finding"><span class="k">축 3</span><span class="v">RCA의 데이터 요구량</span><span class="d">원인을 믿을 만하게 찾는 데 필요한 계측 점 수와 위치를 검정력 곡선으로 제시합니다.</span></div>
+  </div>
+  <div class="callout good"><p><b>예비 결과.</b> 불량 지도만으로는 전체 40,000 사이트를 써도 두께 tilt 원인이 경계선(p = 0.014)에 그칩니다. 같은 사이트의 계측값을 함께 쓰면 p = 2×10⁻¹⁰으로 확실해집니다. 실제 영향이 거의 없는 cd와 노광 필드 성분은 어떤 조건에서도 원인으로 잘못 지목되지 않았습니다. 기존 연구의 전제인 "계측 지도와 불량 지도를 함께 본다"가 왜 필요한지를 정량으로 보여주는 결과입니다.</p></div>
+</section>
+
+<section id="needs">
+  <div class="secnum">01</div>
+  <h2>현장 RCA의 요구와 현재 연구의 위치</h2>
+  <p>기존 발표의 동기 슬라이드에는 이미 현장 데이터 구성(x, y, Layer, Step, Item, Eqp)이 있었습니다. 현장 RCA의 최종 질문이 "어느 스텝의 어느 장비인가"라는 뜻입니다. 이를 기준으로 요구 사항과 현재 연구의 거리를 정리했습니다.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>현장 요구</th><th>왜 필요한가</th><th>현재 연구</th><th>확장 축</th></tr></thead>
+    <tbody>
+      <tr><td><b>N1 조치 단위의 원인</b></td><td class="wrap">엔지니어가 움직이는 단위는 변수가 아니라 장비·스텝·모듈입니다</td><td class="wrap">변수 단위 I(c)까지. 모듈과 연결되지 않음</td><td><span class="tag info">축 2</span></td></tr>
+      <tr><td><b>N2 판단의 신뢰도</b></td><td class="wrap">장비 정지나 레시피 변경은 비용이 커서, 근거의 확실성이 필요합니다</td><td class="wrap">점 추정만 있음. 유의성이나 구간 없음</td><td><span class="tag info">축 1</span></td></tr>
+      <tr><td><b>N3 귀속 방법의 검증</b></td><td class="wrap">설명 방법 자체가 모델과 무관한 결과를 낼 수 있습니다 [1, 2]</td><td class="wrap">귀속 결과를 정답과 비교하지 않음</td><td><span class="tag info">축 1</span></td></tr>
+      <tr><td><b>N4 제한된 데이터로의 결론</b></td><td class="wrap">계측은 사이클 타임과 비용이 들어 웨이퍼당 수~수십 점만 잽니다 [8]</td><td class="wrap">무작위 40점 + Kriging 고정. 데이터 양의 영향 미분석</td><td><span class="tag info">축 3</span></td></tr>
+      <tr><td><b>N5 반복 운영과 이상 감지</b></td><td class="wrap">로트마다 자동으로 판단하고 새 원인이 나타나면 알려야 합니다</td><td class="wrap">웨이퍼 1장 기반. 시간축 없음</td><td><span class="tag warn">축 4 (향후)</span></td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="axes">
+  <div class="secnum">02</div>
+  <h2>확장 방안</h2>
+
+  <h3 id="axis1">축 1 · 검증 가능하고 신뢰도가 있는 귀속</h3>
+  <dl class="problem">
+    <dt>연구 질문</dt><dd>CNN의 귀속 결과가 실제 원인을 맞히는가? 그 판단은 얼마나 확실한가?</dd>
+    <dt>배경</dt><dd>occlusion은 채널을 지운 입력이 학습 분포 밖이라 모델 반응과 공정 효과가 섞이고 [3], thickness와 위치(y)의 상관 0.986처럼 얽힌 변수를 분리하지 못합니다. 설명 방법은 그럴듯하지만 틀린 지도를 낼 수 있어 별도 검증이 필요하다는 것이 해석 가능성 연구의 합의입니다 [1, 2].</dd>
+    <dt>방법</dt><dd>(a) E_true 제외, 웨이퍼 단위 분할로 재학습. (b) occlusion, Integrated Gradients [4], 채널 단위 정확한 Shapley(채널 4개 → 조합 16개) [5], 공간 변동 계수 모형 [6]을 같은 데이터에서 비교. (c) 부트스트랩·앙상블로 귀속값의 신뢰구간 산출.</dd>
+    <dt>이 데이터의 장점</dt><dd>생성식을 R² 0.998로 복원해 두어 <b>정답이 있습니다</b>. 실데이터 RCA 연구는 정답이 없어 귀속 방법을 평가할 수 없는데, 이 연구는 평가할 수 있습니다.</dd>
+    <dt>평가 지표</dt><dd>원인 순위 일치도(Kendall τ), 효과 부호 정확도, 효과 크기 오차, 최대 영향 위치 오차, 신뢰구간 포함률(coverage)</dd>
+  </dl>
+
+  <h3 id="axis2">축 2 · 공정 모듈 단위의 시그니처 귀속 <span class="tag good">핵심 기여</span></h3>
+  <dl class="problem">
+    <dt>연구 질문</dt><dd>불량 지도에 나타난 공간 패턴을 어느 공정 모듈의 시그니처가 설명하는가?</dd>
+    <dt>배경</dt><dd>웨이퍼 지도 연구는 대부분 패턴 분류(Center, Edge-Ring, Scratch 등)에 머뭅니다 [7, 9]. 반면 현장에서는 각 장비가 고유한 공간 시그니처를 남긴다는 사실을 RCA에 씁니다. 성막·CMP는 tilt와 반경 프로파일, 노광은 필드 주기 패턴, 파티클은 무작위 점 결함을 남깁니다. 공간 군집 결함을 공정 모니터링에 쓰는 통계적 접근도 오래된 흐름입니다 [9].</dd>
+    <dt>방법</dt><dd>시그니처 라이브러리를 기저로 둡니다: tilt(x, y), 반경(r²), 기타 저차 성분, 노광 필드 주기 성분(사인·코사인), 점 결함. 그리고 <b>모듈 → 변수 → 위치</b>의 계층적 귀속을 합니다. 모듈 단위는 그룹 가능도비 검정과 그룹 Shapley로, 변수 단위는 축 1의 방법으로, 위치 단위는 공간 변동 계수 지도로 답합니다.</dd>
+    <dt>이 데이터의 장점</dt><dd>이 데이터 자체가 서로 다른 모듈 시그니처의 합으로 만들어져 있습니다. 두께의 y 방향 tilt(성막), 반경 항(edge), cd의 x 방향 5주기 패턴(노광), 공간 무작위 hotspot(파티클)입니다. 그래서 "어느 모듈을 지목해야 맞는가"를 판정할 수 있습니다.</dd>
+    <dt>산업 가치</dt><dd>결과가 장비·스텝 commonality 분석의 언어로 나옵니다. Eqp, Step 컬럼이 있는 실데이터로 옮기면 시그니처 라이브러리를 장비별 과거 지도에서 학습해 그대로 쓸 수 있습니다.</dd>
+  </dl>
+
+  <h3 id="axis3">축 3 · RCA의 데이터 요구량: 계측 제약 하의 원인 판단</h3>
+  <dl class="problem">
+    <dt>연구 질문</dt><dd>원인을 믿을 만하게 지목하려면 몇 점, 몇 장이 필요한가? 어디를 재야 하는가? 불량 지도만으로 충분한가?</dd>
+    <dt>방법</dt><dd>(a) 검정력 곡선: 사이트 수 × 효과 크기 × 웨이퍼 수에 따른 원인 검출률과 오검출률. (b) 불량 지도 단독 vs 계측 융합 비교. (c) RCA 판단 품질을 목적함수로 두는 계측 위치 선정. 기존 센서 배치 이론 [10]과 웨이퍼 동적 샘플링 [8]을 RCA 목적으로 바꾼 것입니다. (d) 샘플링이 바뀔 때 CNN의 원인 순위와 (i*, j*)가 얼마나 안정적인지.</dd>
+    <dt>산업 가치</dt><dd>"이 결론을 내리려면 웨이퍼 몇 장, 점 몇 개가 필요하다"는 답은 RCA 착수 시점과 계측 계획을 정하는 근거가 됩니다. 결론을 서둘러 내리는 위험과 데이터를 과하게 모으는 비용 사이의 기준이 됩니다.</dd>
+  </dl>
+
+  <h3 id="axis4">축 4 · 향후 과제 (실데이터 필요)</h3>
+  <ul>
+    <li><b>시간축 RCA</b>: 로트별로 시그니처 기여도를 추적해 새 원인이 나타난 시점(excursion onset)과 모듈을 찾습니다. 웨이퍼 시계열이 필요합니다.</li>
+    <li><b>장비 로그 결합</b>: 시그니처 귀속 결과를 장비·챔버 이력과 결합해 commonality 분석을 자동화합니다.</li>
+    <li><b>도메인 검증</b>: 공정 엔지니어 리뷰로 시그니처와 모듈 대응 관계를 확인합니다.</li>
+  </ul>
+</section>
+
+<section id="pilot">
+  <div class="secnum">03</div>
+  <h2>예비 결과: 불량 지도 단독 vs 계측 융합</h2>
+  <p>축 2와 축 3을 함께 보는 예비 실험입니다. 사이트 수를 바꿔 무작위로 뽑고(30회 반복, 40,000은 전체 1회), 각 원인 후보를 로지스틱 모형의 가능도비 검정으로 판정했습니다(p &lt; 0.01을 검출로 간주).</p>
+  <div class="grid2">
+    <div class="fig"><div class="ttl">불량 지도만 사용: 시그니처 검출률</div><div id="pl-map" class="plot"></div><div class="cap">입력은 pass/fail 지도와 좌표뿐입니다. 정답상 원인인 tilt(성막)는 전체 사이트에서도 검출되지 않습니다(p = 0.014).</div></div>
+    <div class="fig"><div class="ttl">계측 융합: 원인 변수 검출률</div><div id="pl-fused" class="plot"></div><div class="cap">같은 사이트의 thickness, cd, hotspot 계측값을 함께 씁니다. thickness가 10,000 사이트에서 73% 검출됩니다.</div></div>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>원인 (정답)</th><th>모듈</th><th class="num">지도 단독 · 40,000</th><th class="num">계측 융합 · 40,000</th><th class="num">융합 · 10,000</th><th class="num">융합 · 1,000</th></tr></thead>
+    <tbody>
+      <tr><td>두께 tilt <span class="tag good">실제 원인</span></td><td>성막·CMP</td><td class="num">p = 1.4×10⁻²</td><td class="num">p = 2.0×10⁻¹⁰</td><td class="num">검출 73%</td><td class="num">검출 0%</td></tr>
+      <tr><td>edge (r²) <span class="tag good">실제 원인</span></td><td>반경 공정</td><td class="num">p = 3.4×10⁻⁸</td><td class="num">p = 7.7×10⁻⁸</td><td class="num">검출 63%</td><td class="num">검출 13%</td></tr>
+      <tr><td>hotspot <span class="tag good">실제 원인</span></td><td>파티클</td><td class="num">해당 없음*</td><td class="num">p ≈ 10⁻²⁹¹</td><td class="num">검출 100%</td><td class="num">검출 100%</td></tr>
+      <tr><td>cd / 노광 필드 <span class="tag warn">영향 거의 없음</span></td><td>노광</td><td class="num">p = 0.32</td><td class="num">p = 0.90</td><td class="num">오검출 3%</td><td class="num">오검출 0%</td></tr>
+    </tbody></table></div>
+  <p class="foot">* 공간적으로 무작위인 점 결함은 매끄러운 시그니처 기저로 표현되지 않으므로, 지도 단독 분석에서는 별도의 점 과정 검정이 필요합니다.</p>
+  <div class="callout info">
+    <p><b>읽는 법.</b></p>
+    <ul>
+      <li><b>계측 융합이 RCA의 검출력을 좌우합니다.</b> 지도만으로는 실제 원인인 tilt를 놓칩니다. 기존 연구의 map-to-map 전제가 맞다는 근거입니다.</li>
+      <li><b>오검출이 낮습니다.</b> 영향이 없는 cd와 노광 필드는 어느 조건에서도 원인으로 지목되지 않았습니다(최대 3%). 현장에서는 잘못된 장비를 세우는 비용이 크기 때문에 중요한 성질입니다.</li>
+      <li><b>데이터 요구량이 원인마다 다릅니다.</b> 강한 국소 원인(hotspot)은 1,000점으로 충분하지만, 약한 전역 원인(tilt, edge)은 웨이퍼 1장 수준의 데이터로는 부족합니다. 여러 웨이퍼를 묶는 설계가 필요하고, 축 3의 검정력 곡선이 그 기준을 줍니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="framework">
+  <div class="secnum">04</div>
+  <h2>통합 프레임워크</h2>
+  <p>세 축은 하나의 RCA 절차로 묶입니다. 기존 연구의 CNN은 그대로 중심에 남고, 앞뒤에 데이터 설계와 판단 근거가 붙습니다.</p>
+  <div class="flow" role="list">
+    <div class="st new" role="listitem"><b>계측 설계</b><span>축 3 · 몇 점, 어디를, 몇 장</span></div><div class="arrow">→</div>
+    <div class="st" role="listitem"><b>지도 생성</b><span>계측 지도 + 불량 지도 (기존 전처리)</span></div><div class="arrow">→</div>
+    <div class="st" role="listitem"><b>예측 모델</b><span>CNN f<sub>θ</sub> (기존 연구)</span></div><div class="arrow">→</div>
+    <div class="st new" role="listitem"><b>귀속과 신뢰도</b><span>축 1 · 정답 검증된 귀속 + 구간</span></div><div class="arrow">→</div>
+    <div class="st new" role="listitem"><b>모듈 지목</b><span>축 2 · 시그니처 → 공정 모듈</span></div>
+  </div>
+  <p>마지막 단계의 출력은 현장 보고 형식으로 나옵니다. 예를 들어 "성막 모듈의 y 방향 tilt가 불량 logit 변동의 약 절반을 설명, 95% 구간 [a, b], 근거 데이터 웨이퍼 n장 × m점, 노광 모듈은 기각"과 같은 형태입니다.</p>
+</section>
+
+<section id="plan">
+  <div class="secnum">05</div>
+  <h2>실험 계획과 평가</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>단계</th><th>내용</th><th>산출물</th><th>기간(안)</th></tr></thead>
+    <tbody>
+      <tr><td>0. 기반 정비</td><td class="wrap">CNN 노트북 복원, E_true 제외 재학습, 웨이퍼 단위 분할, 라벨 극성 확인, 다중 웨이퍼 시뮬레이터</td><td class="wrap">재현 가능한 기준 성능</td><td>2주</td></tr>
+      <tr><td>1. 축 1</td><td class="wrap">귀속 방법 4종 비교, 부트스트랩 구간</td><td class="wrap">정답 대비 귀속 정확도 표, coverage</td><td>3주</td></tr>
+      <tr><td>2. 축 2</td><td class="wrap">시그니처 라이브러리 구성, 계층적 귀속, 모듈 지목 정확도</td><td class="wrap">모듈 지목 정확도와 오검출률</td><td>3주</td></tr>
+      <tr><td>3. 축 3</td><td class="wrap">검정력 곡선, 지도 단독 vs 융합, RCA 목적 계측 위치 선정</td><td class="wrap">데이터 요구량 곡선, 권장 계측 계획</td><td>3주</td></tr>
+      <tr><td>4. 주입 실험</td><td class="wrap">생성식에 새 시그니처(위치별로 다른 효과, 다른 모듈의 패턴)를 넣어 탐지 여부 확인</td><td class="wrap">일반화 근거</td><td>2주</td></tr>
+    </tbody></table></div>
+  <h3>평가 지표</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>수준</th><th>지표</th><th>의미</th></tr></thead>
+    <tbody>
+      <tr><td>모듈</td><td class="wrap">Top-1 모듈 정확도, 오검출률(영향 없는 모듈을 지목한 비율)</td><td class="wrap">올바른 장비를 지목하는가</td></tr>
+      <tr><td>변수</td><td class="wrap">Kendall τ, 부호 정확도, 효과 크기 상대 오차</td><td class="wrap">원인 순위와 방향이 맞는가</td></tr>
+      <tr><td>위치</td><td class="wrap">최대 영향 위치 오차, 영향 지도와 정답 지도의 상관</td><td class="wrap">어디인지 맞는가</td></tr>
+      <tr><td>신뢰도</td><td class="wrap">95% 구간 coverage, 구간 폭</td><td class="wrap">불확실성을 정직하게 표시하는가</td></tr>
+      <tr><td>데이터</td><td class="wrap">검출률 80%에 필요한 사이트·웨이퍼 수</td><td class="wrap">결론에 필요한 데이터 양</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="contrib">
+  <div class="secnum">06</div>
+  <h2>기대 기여와 위험</h2>
+  <h3>기대 기여</h3>
+  <ul>
+    <li><b>정답 기반 공간 RCA 평가 틀</b>: 생성 구조를 아는 합성 데이터로 공간 귀속 방법의 정확도와 신뢰구간을 정량 평가합니다. 실데이터 연구가 할 수 없는 부분입니다.</li>
+    <li><b>변수 단위에서 모듈 단위로의 RCA</b>: 귀속 결과를 공정 모듈의 시그니처와 연결해, 현장 commonality 분석의 언어로 원인을 제시합니다.</li>
+    <li><b>RCA의 데이터 요구량</b>: 원인별로 결론에 필요한 계측 양을 제시하고, 계측 융합이 필수임을 정량으로 보입니다.</li>
+  </ul>
+  <h3>위험과 대응</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>위험</th><th>대응</th></tr></thead>
+    <tbody>
+      <tr><td class="wrap">합성 데이터라 결과가 실제 공정으로 일반화되지 않을 수 있음</td><td class="wrap">주장의 단위를 "방법의 비교와 평가 틀"로 한정하고, 주입 실험으로 다양한 시그니처에서 확인</td></tr>
+      <tr><td class="wrap">웨이퍼 1장이라 웨이퍼 간 변동이 없음</td><td class="wrap">복원한 생성식 기반 시뮬레이터로 웨이퍼 집단 생성, 변동 크기에 대한 민감도 분석</td></tr>
+      <tr><td class="wrap">라벨 극성이 불확실함</td><td class="wrap">데이터 작성자 확인. 귀속 방법 비교는 극성과 무관하게 성립(부호만 반전)</td></tr>
+      <tr><td class="wrap">시그니처 라이브러리를 사람이 정하면 자의적일 수 있음</td><td class="wrap">기저 선택 민감도 분석, 데이터 기반 기저(NMF, PCA)와 비교</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="fix">
+  <div class="secnum">07</div>
+  <h2>기존 연구 보완 사항</h2>
+  <p>확장 전에 기존 결과에서 정리해야 할 세 가지입니다. 확장의 출발점이 되는 기준 성능을 바로 세우는 작업이라 0단계에 포함했습니다.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>조치</th></tr></thead>
+    <tbody>
+      <tr><td>정보 누수</td><td class="wrap">E_true = −logit(p_defect). E_sum이 최상위 영향도로 나온 것은 이 때문</td><td class="wrap">입력에서 제외하고 재학습, 영향도 재산출</td></tr>
+      <tr><td>평가 분할</td><td class="wrap">가상 웨이퍼 1,000장이 같은 웨이퍼의 부분 표본이라 테스트가 웨이퍼 간 일반화를 측정하지 않음</td><td class="wrap">시뮬레이터로 독립 웨이퍼 생성, 웨이퍼 단위 분할</td></tr>
+      <tr><td>hotspot 음의 영향도</td><td class="wrap">보고서는 상관이나 데이터 구조로 해석했으나, 생성식에서 hotspot의 계수가 실제로 음수(logit −2.5)</td><td class="wrap">정답 계수와 대조해 "모델이 올바르게 학습한 결과"로 재서술. 라벨 극성 확인과 함께</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="refs">
+  <div class="secnum">08</div>
+  <h2>참고문헌</h2>
+  <ol class="refs">
+    <li>J. Adebayo, J. Gilmer, M. Muelly, I. Goodfellow, M. Hardt, B. Kim. Sanity Checks for Saliency Maps. <i>NeurIPS</i>, 2018.</li>
+    <li>S. Hooker, D. Erhan, P.-J. Kindermans, B. Kim. A Benchmark for Interpretability Methods in Deep Neural Networks. <i>NeurIPS</i>, 2019.</li>
+    <li>M. D. Zeiler, R. Fergus. Visualizing and Understanding Convolutional Networks. arXiv:1311.2901, 2013. (기존 보고서 [5])</li>
+    <li>M. Sundararajan, A. Taly, Q. Yan. Axiomatic Attribution for Deep Networks. arXiv:1703.01365, 2017. (기존 보고서 [12])</li>
+    <li>S. Lundberg, S.-I. Lee. A Unified Approach to Interpreting Model Predictions. arXiv:1705.07874, 2017. (기존 보고서 [11])</li>
+    <li>T. Hastie, R. Tibshirani. Varying-Coefficient Models. <i>Journal of the Royal Statistical Society: Series B</i> 55(4):757–796, 1993.</li>
+    <li>M.-J. Wu, J.-S. R. Jang, J.-L. Chen. WM-811K Wafer Map Dataset, 2015. (기존 보고서 [4])</li>
+    <li>G. A. Susto, M. Maggipinto, F. Zocco, S. McLoone. Induced Start Dynamic Sampling for Wafer Metrology Optimization. <i>IEEE Trans. Automation Science and Engineering</i> 17(1):418–432, 2020. <a href="https://automatica.dei.unipd.it/old/tl_files/utenti2/susto/publications/TASE_dynamicsampling_preprint.pdf">preprint</a></li>
+    <li>M. H. Hansen, V. N. Nair, D. J. Friedman. Monitoring Wafer Map Data from Integrated Circuit Fabrication Processes for Spatially Clustered Defects. <i>Technometrics</i> 39(3):241–253, 1997. (기존 보고서 [6])</li>
+    <li>A. Krause, A. Singh, C. Guestrin. Near-Optimal Sensor Placements in Gaussian Processes. <i>JMLR</i> 9:235–284, 2008. <a href="https://www.jmlr.org/papers/v9/krause08a.html">jmlr.org</a></li>
+  </ol>
+  <p class="foot">[1], [2], [6]은 이번에 원문으로 서지 정보를 다시 확인하지 않았습니다. 인용 전에 확인이 필요합니다. 예비 실험 코드: <code>extension/signature_rca.py</code></p>
+</section>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script>
+(function(){
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ns=['1,000','4,000','10,000','40,000'];
+const mapOnly={'tilt (성막)':[0,0,0.03,0],'edge (r²)':[0.13,0.10,0.50,1],'노광 필드':[0,0,0,0],'기타 저차':[0,0.03,0,0]};
+const fused={'thickness':[0,0.43,0.73,1],'edge (r²)':[0.13,0.17,0.63,1],'hotspot':[1,1,1,1],'cd':[0,0,0.03,0]};
+const col=()=>({'tilt (성막)':css('--accent'),'thickness':css('--accent'),'edge (r²)':css('--teal'),'hotspot':css('--amber'),'노광 필드':css('--muted'),'cd':css('--muted'),'기타 저차':css('--line')});
+function layout(){const m=css('--muted'),l=css('--line');return {paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:css('--font-body'),size:12,color:css('--fg')},
+  margin:{l:52,r:14,t:10,b:70},legend:{orientation:'h',y:-0.3,font:{color:m,size:11}},
+  xaxis:{title:{text:'사이트 수',font:{color:m}},tickfont:{color:m},gridcolor:l,linecolor:l,type:'category'},
+  yaxis:{title:{text:'검출률 (p < 0.01)',font:{color:m}},tickfont:{color:m},gridcolor:l,linecolor:l,range:[-0.03,1.05],tickformat:'.0%'}}}
+function tr(obj){const c=col();return Object.entries(obj).map(([k,v])=>({x:ns,y:v,name:k,mode:'lines+markers',line:{color:c[k],width:k==='cd'||k==='노광 필드'||k==='기타 저차'?1.5:2.5,dash:k==='cd'||k==='노광 필드'||k==='기타 저차'?'dot':'solid'},marker:{size:6}}))}
+function draw(){const cfg={displayModeBar:false,responsive:true};Plotly.react('pl-map',tr(mapOnly),layout(),cfg);Plotly.react('pl-fused',tr(fused),layout(),cfg)}
+draw();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw)}catch(e){}
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
+</script>
