@@ -1,0 +1,6 @@
+BLY171D: start 0.01037 -> ref 0.00870 (400 evals) t=12s
+Estun400W: start 0.01058 -> ref 0.00883 (400 evals) t=25s
+CEITEC: start 0.01381 -> ref 0.01342 (134 evals) t=32s
+McMaster12kW: start 0.01245 -> ref 0.01217 (400 evals) t=45s
+Prius2004: start 0.02812 -> ref 0.02799 (200 evals) t=54s
+GEM-IPM: start 0.01833 -> ref 0.01812 (400 evals) t=66s

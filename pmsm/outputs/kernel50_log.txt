@@ -1,0 +1,17 @@
+GEM-IPM done (fit 112s) t=184s
+Prius2004 done (fit 131s) t=198s
+McMaster12kW done (fit 138s) t=205s
+BLY171D done (fit 138s) t=206s
+Estun400W done (fit 142s) t=208s
+CEITEC done (fit 143s) t=208s
+N          50
+variant      
+G0        9.9
+GK       10.7
+GKS       9.4
+N           50
+variant       
+G0       0.111
+GK       0.109
+GKS      0.103
+EXIT 0

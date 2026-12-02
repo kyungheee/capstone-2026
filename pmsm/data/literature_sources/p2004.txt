@@ -1,0 +1,1713 @@
+=====PAGE 1
+U.S. Department of Energy 
+FreedomCAR and Vehicle Technologies, EE-2G 
+1000 Independence Avenue, S.W. 
+Washington, D.C. 20585-0121 
+ 
+ 
+ 
+ 
+ 
+ 
+FY 2007  
+ 
+ 
+ 
+EVALUATION OF 2004 TOYOTA PRIUS 
+HYBRID ELECTRIC DRIVE SYSTEM INTERIM 
+REPORT – REVISED 
+ 
+ 
+ 
+ 
+Prepared by: 
+ 
+Oak Ridge National Laboratory 
+ 
+Mitch Olszewski, Program Manager 
+ 
+ 
+ 
+ 
+ 
+ 
+Submitted to: 
+ 
+Energy Efficiency and Renewable Energy 
+FreedomCAR and Vehicle Technologies 
+Vehicle Systems Team 
+ 
+Susan A. Rogers, Technology Development Manager  
+ 
+ 
+ 
+July 2007 
+ 
+=====PAGE 2
+ 
+ 
+ORNL/TM-2004/247
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ENGINEERING SCIENCE AND TECHNOLOGY DIVISION 
+ 
+ 
+ 
+EVALUATION OF 2004 TOYOTA PRIUS 
+HYBRID ELECTRIC DRIVE SYSTEM 
+INTERIM REPORT – REVISED  
+ 
+ 
+ 
+C. W. Ayers 
+J. S. Hsu 
+L. D. Marlino 
+C. W. Miller 
+G. W. Ott, Jr. 
+C. B. Oland 
+T. A. Burress 
+ 
+ 
+ 
+ 
+ 
+Publication Date(s): Original Report–November 23, 2004 
+Revised Report–July 2007 
+ 
+ 
+ 
+ 
+ 
+ 
+Prepared by the  
+OAK RIDGE NATIONAL LABORATORY 
+Oak Ridge, Tennessee 37831 
+managed by 
+UT-BATTELLE, LLC 
+for the 
+U.S. DEPARTMENT OF ENERGY 
+Under contract DE-AC05-00OR22725 
+=====PAGE 3
+ 
+ 
+ 
+DOCUMENT AVAILABILITY 
+ 
+Reports produced after January 1, 1996, are generally available free via the U.S. 
+Department of Energy (DOE) Information Bridge: 
+ 
+Web site: http://www.osti.gov/bridge 
+ 
+Reports produced before January 1, 1996, may be purchased by members of the public from 
+the following source: 
+ 
+National Technical Information Service 
+5285 Port Royal Road 
+Springfield, VA 22161 
+Telephone: 703-605-6000 (1-800-553-6847) 
+TDD: 703-487-4639 
+Fax: 703-605-6900 
+E-mail: info@ntis.fedworld.gov 
+Web site: http://www.ntis.gov/support/ordernowabout.htm 
+ 
+Reports are available to DOE employees, DOE contractors, Energy Technology Data 
+Exchange (ETDE) representatives, and International Nuclear Information System (INIS) 
+representatives from the following source: 
+ 
+Office of Scientific and Technical Information 
+P.O. Box 62 
+Oak Ridge, TN 37831 
+Telephone: 865-576-8401 
+Fax: 865-576-5728 
+E-mail: reports@osti.gov 
+Web site: http://www.osti.gov/contact.html   
+ 
+ 
+ 
+This report was prepared as an account of work sponsored by an agency of the United 
+States Government. Neither the United States Government nor any agency thereof, nor any 
+of their employees, makes any warranty, express or implied, or assumes any legal liability or 
+responsibility for the accuracy, completeness, or usefulness of any information, apparatus, 
+product, or process disclosed, or  represents that its use would not infringe privately owned 
+rights. Reference herein to any specific co mmercial product, process, or service by trade 
+name, trademark, manufacturer, or otherwise, does  not necessarily constitute or imply its 
+endorsement, recommendation, or favoring by the United States Government or any agency 
+thereof. The views and opinions of authors expr essed herein do not necessarily state or 
+reflect those of the United States Government or any agency thereof. 
+ 
+=====PAGE 4
+ 
+ii 
+TABLE OF CONTENTS 
+ 
+ Page 
+ 
+LIST OF FIGURES ..............................................................................................................................  iii 
+LIST OF TABLES................................................................................................................. ...............  iv 
+ACRONYMS....................................................................................................................... .................  v 
+ACKNOWLEDGEMENTS ..................................................................................................................  vi 
+REVISION INFORMATION (MAY 2007) .........................................................................................  vi 
+ABSTRACT....................................................................................................................... ...................  1 
+1. INTRODUCTION................................................................................................................ ..........  1 
+ 1.1 PROGRAM OVERVIEW......................................................................................................  1 
+ 1.2 TESTING FACILITIES........................................................................................................ . 2  
+ 1.3 SCOPE AND OBJECTIVE....................................................................................................  2 
+ 1.4 APPROACH.................................................................................................................. .........  3 
+2. HYBRID ELECTRIC DRIVE SYSTEM DESCRIPTION............................................................  4 
+ 2.1 DESIGN REQUIREMENTS .................................................................................................  8 
+ 2.2 SYSTEM COMPONENTS ....................................................................................................  8 
+ 2.2.1 Engine .................................................................................................................. .......  8 
+ 2.2.2 Power Split Device .....................................................................................................  9 
+ 2.2.3 Generator ............................................................................................................... .....  11 
+ 2.2.4 Motor ................................................................................................................... .......  12 
+ 2.2.5 Inverter................................................................................................................ ........  12 
+ 2.2.6 Battery................................................................................................................. ........  13 
+3. LABORATO RY TESTING ...........................................................................................................  14 
+ 3.1 ANL VEHICLE LEVEL PERFORMANCE TESTS.............................................................  14 
+ 3.1.1 Recent Work and Tests ...............................................................................................  14 
+ 3.1.2 Future Test Plan ........................................................................................................ ..  17 
+ 3.2 ORNL COMPONENT-LEVEL PERFORMANCE AND VALIDATION TESTS...............  17 
+ 3.2.1 Locked Rotor Tests.....................................................................................................  18 
+ 3.2.2 Back-emf Tests .......................................................................................................... .  21 
+  3.2.2.1 Motor tests .....................................................................................................  22 
+  3.2.2.2 Generator tests ...............................................................................................  23 
+ 3.2.3 Hybrid Drive System Losses Tests .............................................................................  24 
+4. INVERTER AND CONVER TER EVALUATION.......................................................................  30 
+ 4.1 FUNCTIONAL AND ARCH ITECTURE STUDY ...............................................................  30 
+ 4.2 CONTROL DEVELOPMENT...............................................................................................  30 
+ 4.3 INVERTER MODIFI CATIONS AT ANL ............................................................................  31 
+5. SUMMARY AND C ONCLUSIONS.............................................................................................  32 
+ 5.1 FINDINGS AND OBSERVATIONS ....................................................................................  32 
+ 5.2 NEEDED RESEARCH AND DEVELOPMENT ..................................................................  34 
+REFERENCES ..................................................................................................................... ................  35 
+ 
+=====PAGE 5
+ 
+iii 
+LIST OF FIGURES 
+ 
+Figure Page 
+ 
+2.1 Component arrangement for the THS II.............................................................................. 5 
+2.2 2004 Prius engine and hybrid drive assembly ..................................................................... 6 
+2.3 Heat removal and lubrication scheme for the 2004 Prius hybrid electric  
+ drive system.................................................................................................................. ....... 7 
+2.4 Diagram of the 2004 Prius power split device..................................................................... 9 
+2.5 Diagram of the 2004 Prius gear train between the motor and wheels ................................. 10 
+2.6 2004 Prius gears with number of gear teeth shown............................................................. 11 
+2.7 2004 Prius generator rotor ................................................................................................. .. 11 
+2.8 2004 Prius motor rotor and stator ........................................................................................ 1 2 
+2.9 2004 Prius inverter and converter unit................................................................................. 13 
+3.1 Instrumentation locations for ANL testing .......................................................................... 15 
+3.2 Sample power measurements under varying speed conditions............................................ 16 
+3.3 Sample power measurements unde r controlled speed conditions........................................ 17 
+3.4 Locked rotor torque vs. rotor position (revised test setup).................................................. 19 
+3.5 Peak locked rotor torque as a function of current (revised test setup)................................. 20 
+3.6 Motor back-emf voltage vs. motor shaft speed.................................................................... 23 
+3.7 Generator back-emf voltage vs. generator shaft speed ........................................................ 24 
+3.8 Hybrid electric drive system and component losses at 25 °C............................................... 26 
+3.9 Configuration B losses as a function of oil temperature...................................................... 29 
+ 
+ 
+=====PAGE 6
+ 
+iv 
+LIST OF TABLES 
+ 
+Table Page 
+ 
+2.1 Specification for THS II components ................................................................................  8 
+3.1 Measurement variables for ANL testing program .............................................................  14 
+3.2 Motor torque vs. motor shaft angle (revised test setup) ....................................................  21 
+3.3 Test conditions for back-emf voltage measurements.........................................................  22 
+3.4 Back-emf voltage measurements for the 2004 Prius motor...............................................  22 
+3.5 Back-emf voltage measurements for the 2004 Prius generator .........................................  23 
+3.6 Component configurations for loss determinations...........................................................  24 
+3.7 Summary of hybrid drive system losses ............................................................................  25 
+3.8 Configuration B losses at a nominal oil temperature of 28°C ...........................................  26 
+3.9 Configuration B losses at a nominal oil temperature of 40°C ...........................................  27 
+3.10 Configuration B losses at a nominal oil temperature of 50°C ...........................................  27 
+3.11 Configuration B losses at a nominal oil temperature of 60°C ...........................................  28 
+3.12 Configuration B losses at a nominal oil temperature of 70°C ...........................................  28 
+3.13 Configuration B losses at a nominal oil temperature of 80°C ...........................................  29 
+5.1 Summary of gear train losses at 25 °C................................................................................  33 
+5.2 Summary of back-emf test results .....................................................................................  33 
+5.3 Summary of motor current and torque test results.............................................................  34 
+ 
+=====PAGE 7
+ 
+v 
+ACRONYMS 
+ 
+ac alternating current 
+ANL Argonne National Laboratory 
+APRF Advanced Powertrain Research Facility 
+dc direct current 
+DOE U.S. Department of Energy 
+EERE Energy Efficiency and Renewable Energy  
+emf electromotive force (measured in volts) 
+FCVT FreedomCAR and Vehicle Technologies 
+GMR Giant Magneto Resistive 
+HEV hybrid electric vehicle 
+km/h kilometers per hour 
+kW kilowatt 
+NTRC National Transportation Research Center 
+Nm newton meter 
+ORNL Oak Ridge National Laboratory 
+PEEMRC Power Electronics and Electric Machinery Research Center 
+PM permanent magnet 
+rms root mean square 
+rpm revolutions per minute 
+THS II Toyota Hybrid System (new generation) 
+W watts 
+ 
+=====PAGE 8
+ 
+vi 
+ACKNOWLEDGMENTS 
+ 
+Preparation of this report was sponsored by the U.S. Department of Energy, Office of Energy Efficiency 
+and Renewable Energy through its FreedomCAR and Vehicle Technologies Program.  Special thanks are 
+given to Susan Rogers of the Vehicle Systems Technologies subprogram for authorizing this work and 
+overseeing its development.  Don Adams of the Oak Ridge National Laboratory is also acknowledged for 
+his overall contribution and guidance for the project. 
+ 
+ 
+REVISIONS (MAY 2007) 
+ 
+Due to revised test setup information, revisions have been made to Figs. 3.4, 3.5, Table 3.2, and updated 
+text to Table 5.3.  Revisions authored by T. A. Burress.
+=====PAGE 9
+ 
+1 
+ABSTRACT 
+ 
+Laboratory tests were conducted to evaluate the electrical and mechanical performance of the 2004 
+Toyota Prius and its hybrid electric drive system.  As a hybrid vehicle, the 2004 Prius uses both a 
+gasoline-powered internal combustion engine and a battery-powered electric motor as motive power 
+sources.  Innovative algorithms for combining these two power sources results in improved fuel 
+efficiency and reduced emissions compared to traditional automobiles. 
+ 
+Initial objectives of the laboratory tests were to measure motor and generator back-electromotive force 
+(emf) voltages and determine gearbox-related power losses over a specified range of shaft speeds and 
+lubricating oil temperatures.  Follow-on work will involve additional performance testing of the motor, 
+generator, and inverter.  Information contained in this interim report summarizes the test results obtained 
+to date, describes preliminary conclusions and findings, and identifies additional areas for further study. 
+ 
+1.  INTRODUCTION 
+ 
+The 2004 Toyota Prius is a hybrid automobile equi pped with a gasoline engine and a battery-powered 
+electric motor.  Both of these motive power sources ar e capable of providing mechanical drive power for 
+the vehicle.  The engine can deliver a peak power  output of 57 kilowatts (kW) at 5000 revolutions per 
+minute (rpm) while the motor can deliver a peak power output of 50 kW at 1300 rpm.  Together, this 
+engine-motor combination has a specified peak power output of 82 kW at a vehicle speed of 
+85 kilometers per hour (km/h).  In operation, the 2004 Prius exhibits superior fuel economy compared to 
+conventionally powered automobiles. 
+ 
+To acquire knowledge and thereby improve understanding of the propulsion technology used in the 2004 
+Prius, laboratory tests were conducted to evaluate the electrical and mechanical characteristics of the 2004 
+Prius and its hybrid electric drive system.  This testing was undertaken by the Oak Ridge National 
+Laboratory (ORNL) as part of the U.S. Department of Energy (DOE) – Energy Efficiency and Renewable 
+Energy (EERE) FreedomCAR and Vehicle Technologies (FCVT) Program through its vehicle systems 
+technologies subprogram. 
+ 
+1.1 PROGRAM OVERVIEW 
+ 
+The Hybrid Electric Vehicle (HEV) program officially began in 1993 as a five-year cost-shared 
+partnership between DOE and American auto manufacturers: General Motors, Ford, and 
+DaimlerChrysler.  They committed to produce production-feasible HEV propulsion systems by 1998, 
+first-generation prototypes by 2000, and market-ready HEVs by 2003.   
+ 
+Currently, HEV research and development is conducted by DOE through its FCVT Program.  The 
+mission of the FCVT program is to develop more energy efficient and environmentally friendly highway 
+transportation technologies.  Program activities include research, development, demonstration, testing, 
+technology validation, and technology transfer.  These activities are aimed at developing technologies that 
+can be domestically produced in a clean and cost-competitive manner. 
+ 
+The vehicle systems technologies subprogram, which is one of four subprograms under the FCVT 
+program, supports the efforts of the FreedomCAR through a three-phase approach intended to: 
+ 
+=====PAGE 10
+ 
+2 
+• Identify overall propulsion and vehicle-related needs by analyzing programmatic goals and 
+reviewing industry’s recommendations and requirements, then develop the appropriate technical 
+targets for systems, subsystems, and component research and development activities; 
+• Develop and validate individual subsystems and components, including electric motors, emission 
+control devices, battery systems, power electronics, accessories, and devices to reduce parasitic 
+losses; and 
+• Determine how well the components and subsystems work together in a vehicle environment or as a 
+complete propulsion system and whether the efficiency and performance targets at the vehicle level 
+have been achieved. 
+Source: http://www.eere.energy.gov/vehiclesandfuels/technologies/systems/index.shtml 
+ 
+The research performed under the Vehicle Systems subprogram will help remove technical and cost 
+barriers to enable technology for use in such advanced vehicles as hybrid and fuel-cell-powered vehicles. 
+ 
+1.2 TESTING FACILITIES 
+ 
+Evaluation of the 2004 Prius and its hybrid electric drive system involved both vehicle-level and 
+component-level performance testing.  Vehicle-level testing is being conducted at the Advanced 
+Powertrain Research Facility (APRF) located at the Argonne National Laboratory (ANL), 9700 S. Cass 
+Avenue, Argonne, Illinois.  The APRF is a multi-dynamometer vehicle test facility capable of testing 
+conventional and hybrid vehicle propulsion systems and vehicles.  Component-level testing is being 
+conducted by ORNL at its Power Electronics and Electric Machinery Research Center (PEEMRC).  The 
+PEEMRC is a broad-based research center for power electronic inverters and electric machinery (motor) 
+development.  Located in the recently constructed National User Facility known as the National 
+Transportation Research Center (NTRC), the PEEMRC has more than 9000 square feet of space for 
+developing and building the next generation prototypes of inverters, rectifiers, and electric machine 
+technology. 
+ 
+1.3 SCOPE AND OBJECTIVE 
+ 
+This interim report summarizes vehicle-level and component-level test results obtained to date for the 
+2004 Prius and various electrical and mechanical components of its hybrid electric drive system.  The 
+primary objective of these tests was to characterize the electrical and mechanical performance of the 2004 
+Prius. 
+ 
+Information about the 2004 Prius and its technical design features are presented in Chapter 2 to serve as a 
+foundation for subsequent discussions about the various components of the hybrid electric drive system 
+that were tested.  Laboratory test results are summarized in Chapter 3.  They include electrical and 
+mechanical data that have been acquired to date at ANL and ORNL.  The objectives of these tests were to 
+characterize the functional performance of the hybrid electric drive system and to understand the design 
+methodology used in the construction of the various system components — specifically the generator, 
+traction motor, and inverter.  Information about the inverter and converter is presented in Chapter 4.  This 
+information includes discussions about the functional characteristics and control development for the 
+inverter and converter and a description of inverter modifications that will provide a way to measure 
+current and voltage values at specific locations.  Preliminary conclusions and findings based on the 
+acquired test data along with areas of needed research and development are presented in Chapter 5. 
+ 
+=====PAGE 11
+ 
+3 
+1.4 APPROACH 
+ 
+Complementary electrical and mechanical data from vehicle-level and component-level tests were 
+acquired to gain a full understanding of the 2004 Prius performance.  These data were then used to 
+determine back-emf voltage and energy loss values over the specified operating range of the vehicle. 
+ 
+Vehicle-level tests are being performed at the APRF with the electrical and mechanical systems installed 
+in the original factory configuration.  The inverter, motor, generator, axles, and related components are 
+instrumented to acquire power flow data needed to characterize vehicle performance. 
+ 
+Component-level tests are being performed at the NTRC by removing the hybrid electric drive system 
+and inverter from the vehicle and mechanically connecting the shaft to a dynamometer.  This arrangement 
+also requires a reconfiguration of the inverter so that it will operate outside the vehicle.  Using this 
+approach makes it possible to separately evaluate the performance of each power-related component of 
+the hybrid electric drive system.  Component-level test results provide data needed to characterize the 
+overall performance of the 2004 Prius. 
+ 
+=====PAGE 12
+ 
+4 
+2.  HYBRID ELECTRIC DRIVE SYSTEM DESCRIPTION 
+ 
+The 2004 Prius is a new-generation hybrid automobile that was introduced into the market in 
+September 2003 by the Toyota Motor Corporation.  As a hybrid vehicle, the 2004 Prius uses both a 
+gasoline-powered internal combustion engine capable of delivering a peak power output of 57 kW and a 
+battery-powered electric motor capable of delivering a peak power output of 50 kW as motive power 
+sources.  Combining these two-motive power sources results in improved fuel efficiency and reduced 
+emissions compared to traditional automobiles and provides the 2004 Prius with the following energy-
+saving characteristics. 
+ 
+• Energy-loss reduction is achieved by automatically stopping the engine when idling. 
+• Energy is recovered and reused by capturing kinetic energy that is normally wasted as heat 
+during deceleration and braking.  The starter and electric motor then convert this energy to 
+electricity for use. 
+• Engine is able to operate at peak efficiency speed a high percentage of the time. 
+• Supplementary power is provided by the electric motor during acceleration when engine 
+efficiency is low. 
+• Optimal vehicle efficiency is realized by using the electric motor to run the vehicle under 
+operating conditions when engine efficiency is low and by generating electricity when engine 
+efficiency is high. 
+ 
+Enhanced performance of the 2004 Prius is attributed to the new-generation Toyota Hybrid System 
+(THS II).  This system is a power train consisting of a high-power motor, generator, and a battery of 
+relatively low power.  Major components of the THS II are shown in Fig. 2.1.  As this figure indicates, a 
+mechanical component referred to as a power split device (planetary gear set) separates power supplied 
+by the gasoline engine into two paths.  In the mechanical path, engine power is transmitted to the 
+vehicle’s wheels directly through the transmission.  In the electrical path, a generator converts mechanical 
+energy from the engine into electrical energy.  Electricity produced by the generator is then available for 
+either supplementing the battery power to the electric motor or charging the battery, or both.  By using 
+energy in this manner, the 2004 Prius requires no external power source for battery charging.  The power 
+split device allows the engine to function at or near its optimal operating speed, regardless of vehicle 
+speed, while still being able to efficiently add power to the wheels and simultaneously drive the 
+generator.  A photograph of the engine and hybrid drive assembly after removal from the car is shown in 
+Fig. 2.2.  
+ 
+In operation, the 2004 Prius is capable of functioning in the following modes: 
+• When engine efficiency is low, such as during start-up and mid-range speeds, motive power is 
+provided by the motor alone using energy stored in the battery.  
+• Under normal driving conditions, overall efficiency is optimized by controlling the power 
+allocation so that some of the engine power is used for turning the generator to supply electricity 
+for the motor while the remaining power is used for turning the wheels. 
+• During periods of acceleration when extra power is needed, the generator supplements the 
+electricity being drawn from the battery so the motor is supplied with the required level of 
+electrical energy. 
+=====PAGE 13
+ 
+5 
+• While decelerating and braking, the motor acts as a generator that is driven by the wheels thus 
+allowing the recovery of kinetic energy.  The recovered kinetic energy is converted to electrical 
+energy that is stored in the battery. 
+• When necessary, the generator recharges the battery to maintain sufficient reserves. 
+• At times when the vehicle is not moving and when the engine moves outside of certain speed and 
+load conditions, the engine stops automatically. 
+ 
+Engine Motor
+Reduction 
+Gears
+Generator
+Power Split 
+Device
+Inverter
+Battery
+ 
+Fig. 2.1.  Component arrangement for the THS II. 
+ 
+=====PAGE 14
+ 
+6 
+ 
+Fig. 2.2.  2004 Prius engine and hybrid drive assembly. 
+ 
+Additional information about the capabilities and properties of the 2004 Prius are presented in a separate 
+ORNL report.1 
+ 
+To maintain the operating temperature of the various system components within an acceptable range, the 
+2004 Prius has two separate ethylene glycol based coolant systems.  The arrangements of these coolant 
+systems and a brief description of their functional characteristics are presented in Fig. 2.3.   
+ 
+The engine coolant system is similar to the coolant system in a traditional automobile.  Its purpose is to 
+circulate a liquid coolant through the engine to remove excess thermal energy generated by fuel 
+combustion.  A pump forces the coolant to flow from the engine to a radiator where the waste heat is 
+dumped.  To keep the coolant from escaping, the coolant is confined in a closed loop that is protected 
+from over pressurization by a self-closing pressure relief valve (radiator cap).  This valve vents at a 
+pressure that is slightly above atmospheric pressure thereby allowing the coolant to remain liquid at a 
+temperature slightly above the boiling point of water.  To accommodate changes in coolant volume 
+caused by temperature and pressure fluctuations, the system includes a tank that functions as an overflow 
+reservoir.  The engine coolant system also includes an insulated coolant storage bottle that stores hot 
+coolant during shutdown and makes it available when the engine is restarted.  Using hot coolant in this 
+way reduces exhaust gas emissions produced during cold-engine startup.   
+=====PAGE 15
+ 
+7 
+Hybrid Drive Coolant System 
+ 
+Pressure Differential: 4.1 psi 
+ 
+Flow Rate: 2.8 liters per min.
+Engine
+Inverter
+Hybrid Drive Coolant  
+System Overflow Reservoir
+Hybrid Drive Coolant  
+System Pump
+Hybrid Drive Coolant 
+System Radiator
+Engine  Coolant System Radiator
+Engine  Coolant System Overflow Reservoir
+Engine  Coolant 
+System Pump
+MotorReduction  
+Gears
+Generator
+Power Split  
+Device
+Lubricating 
+Oil Drip Cup
+Hybrid Drive  
+Housing
+Hybrid Drive  
+Lubricating and  
+Cooling Oil
+The 2004 Prius uses two separate liquid coolant systems to remove excess heat from the 
+hybrid electric drive system.  Oil inside the hybrid drive housing splash lubricates the 
+bearings, gears, and other moving parts while an oil pump supplies lubricating oil to the power 
+split device.  Heat produced by the motor, generator, and gears is transferred to the hybrid 
+drive housing by the lubricating oil.  The hybrid drive housing contains a flow path for the 
+hybrid drive coolant.  Excess heat from the hybrid drive housing and the inverter is removed 
+by the hybrid drive coolant and discharged to the atmosphere by the hybrid drive coolant 
+system radiat or.  Excess engine heat is removed by the engine coolant and discharged to the 
+atmosphere by the engine coolant system radiator.  During normal engine operation, the 
+three-position water valve allows coolant to flow from the engine to the radiator and to the 
+heat storage tank.  When the coolant in the heat storage tank is at operating temperature, the 
+water valve redirects all flow to the radiator.  After the engine stops operating, the water valve 
+redirects flow from the engine to the heat storage tank where hot coolant is stored.  To reduce 
+emissions during cold-engine startup, hot coolant is pumped from the heat storage tank into 
+the engine.
+Heat Storage Tank and Water Pump
+3-Position Water Valve
+Flow
+Flow
+ 
+Fig. 2.3.  Heat removal and lubrication scheme for the 2004 Prius hybrid electric drive system. 
+ 
+The hybrid drive coolant system is separate from the engine coolant system because the two systems 
+operate at different temperatures†.  Powered by an electric pump, the liquid coolant in this closed-loop 
+system flows continuously through the motor, generator, inverter, and radiator.  Heat removed from these 
+electrical components is transferred to the surrounding atmosphere by the radiator.  Like the engine 
+coolant system, the hybrid coolant system also includes a tank that functions as an overflow reservoir. 
+ 
+Detailed information about the 2004 Prius and its operation and maintenance is provided in the three-
+volume repair manual published by the Toyota Motor Corportaion.2,3,4 
+                                                      
+† Although the reason for using two separate coolant systems cannot be confirmed, it is believed that this decision 
+was made to allow the motor, generator, and inverter to operate well below 100°C, the boiling point of water. 
+=====PAGE 16
+ 
+8 
+2.1 DESIGN REQUIREMENTS 
+ 
+The high-voltage power circuit in the THS II, which includes the motor and generator, is designed to 
+operate over a variable voltage range of 200 to 500Vdc.  This elevated-voltage design feature results in an 
+increase in efficiency because electrical power can be supplied to the motor using a smaller current.  In 
+addition, the elevated voltage allows the motor to operate at higher speeds where high back-emf would 
+inhibit the speed of a lower voltage motor. 
+ 
+2.2 SYSTEM COMPONENTS 
+ 
+Major THS II components in the 2004 Prius include the 
+• engine, 
+• power split device, 
+• generator, 
+• motor, 
+• inverter, and 
+• battery. 
+ 
+The specification for these components is shown in Table 2.1. 
+ 
+Table 2.1.  Specification for THS II components 
+ 
+Component Property description Property value 
+Engine Type 1.5 liter gasoline (high-expansion ratio cycle) 
+ Maximum output 57 kW at 5000 rpm 
+ Maximum torque 115 Newton meter (Nm) at 4200 rpm 
+Motor Type Synchronous ac permanent magnet (PM) motor 
+ Maximum output 50 kW between 1200 and 1540 rpm 
+ Maximum torque 400 Nm between 0 and 1540 rpm 
+System* Maximum output 82 kW at 85 km/h and higher 
+ Maximum torque at 22 km/h or lower 478 Nm 
+Battery Type Nickel-metal hydride 
+ Construction 28 each 7.2V m odules connected in series 
+ Voltage 201.6V 
+ Power output 21 kW 
+*Maximum combined engine and hybrid battery output and torque constantly available within a 
+specified vehicle speed range. 
+Sources: http://www.toyota.co.jp /en/tech/environment/ths2/, 
+http://www.toyota.com/vehicles/2005/prius/specs.html  
+ 
+2.2.1 Engine 
+ 
+The design of the 1.5-liter engine in the 2004 Prius is based on the Atkinson Cycle in which compression 
+stroke and expansion stroke duration can be set independently.  A supercharger is used with the engine to 
+increase its output. 
+=====PAGE 17
+ 
+9 
+ 
+2.2.2 Power Split Device 
+ 
+Major transmission components in the THS II include the power split device (planetary gear set), the 
+generator, the electric motor, and the reduction gears.  The purpose for the power split device is to allow 
+power from the engine to turn the generator and the wheels, simultaneously.  In operation, shaft power 
+from the engine is transmitted via the planetary carrier.  The rotational shaft of the planetary carrier inside 
+the gear mechanism is directly linked to the engine and transmits the motive power to the outer ring gear 
+and the inner sun gear via pinion gears.  The rotating shaft of the ring gear is directly linked to the motor 
+and transmits traction drive force while the rotating shaft of the sun gear is directly linked to the 
+generator.  Diagrams of the power split device and the gear train that connect the motor to the front 
+wheels are shown in Figs. 2.4 and 2.5, respectively.  The actual gear arrangement is shown in Fig. 2.6. 
+ 
+ 
+ωwheel
+Engine (connected 
+to planetary carrier)
+ωmotor
+Motor (connected to 
+ring gear)
+Generator 
+(connected to sun gear)
+Ring Gear 
+78 Teeth
+Sun Gear 
+30 Teeth
+Pinion Gear 
+23 Teeth
+Planetary Carrier
+Ring Gear 
+78 Teeth
+Sun Gear 
+30 Teeth
+Pinion Gear 
+23 Teeth
+Planetary Gear Details
+ωgenerator = (78/23)(23/30) ωmotor* 
+ωgenerator = 2.6 ωmotor* 
+ωmotor = 4.113 ωwheel 
+*planet carrier locked
+Planetary 
+Carrier
+ 
+Fig. 2.4.  Diagram of the 2004 Prius power split device. 
+ 
+ 
+=====PAGE 18
+ 
+10 
+Gear 
+Designation 
+ 
+G1 
+G2 
+G3 
+G4 
+G5 
+G6
+Number of 
+Gear Teeth 
+ 
+36 
+35 
+30 
+44 
+26 
+75
+ωwheel = ωmotor (G1/G2)(G3/G4)(G5/G6) 
+ωwheel = ωmotor (36/35)(30/44)(26/75) 
+ωwheel = ωmotor (0.2431)
+ωmotor 
+ωwheel
+= 4.113
+G1
+ωmotor
+G2 G3
+G4 G5
+G6
+ωwheel
+Differential 
+Gearbox
+Chain
+Motor
+ 
+Fig. 2.5.  Diagram of the 2004 Prius gear train between the motor and wheels. 
+ 
+ 
+=====PAGE 19
+ 
+11 
+ 
+Fig. 2.6.  2004 Prius gears with number of gear teeth shown. 
+ 
+2.2.3 Generator 
+ 
+The THS II includes a synchronous-type alternating current (ac) generator that rotates at high speeds up 
+to 10,000 rpm.  By rotating at high speeds, the generator, which is an eight-pole PM device, provides 
+high-power density for charging the battery and supplementing motor power requirements.  In addition, 
+the generator also functions as the engine starter.  At start up, the generator rotates the sun gear in the 
+power split device and thereby provides cranking power for the engine.  The configuration of the 
+generator rotor is shown in Fig. 2.7. 
+ 
+ 
+Fig. 2.7.  2004 Prius generator rotor. 
+=====PAGE 20
+ 
+12 
+2.2.4 Motor 
+ 
+The eight-pole, PM synchronous motor features high low-speed torque and high power output.  It is 
+designed as a high-efficiency, direct current (dc) brushless motor that uses ac.  The motor rotor is 
+constructed with interior PMs and laminated stacked electromagnetic steel plates.  The PMs are arranged 
+in a V-shape as opposed to conventional radial alignment.  In addition, with a high supply voltage up to 
+500V, the peak power output of the motor is 50 kW.  The configuration of the motor and stator are shown 
+in Fig. 2.8.  Additional details about the design and manufacture of the motor are contained in a report 
+that was recently published by ORNL.5  Supplementary information about locked rotor torque and current 
+performance, which is addressed in Sect. 3.2.1, is contained in another ORNL report.1 
+ 
+ 
+Fig. 2.8.  2004 Prius motor rotor and stator. 
+ 
+2.2.5 Inverter 
+ 
+The power control unit consists of the following components 
+• motor inverter, 
+• generator inverter, 
+• buck/boost converter, 
+• air conditioning compressor inverter, and 
+• a 12V dc-to-dc converter. 
+ 
+The unit, which is shown in Fig. 2.9, is capable of converting the dc from the battery into ac for driving 
+the motor and a dc-to-dc converter for conversion to 12V for auxiliary equipment.  It also includes a high-
+voltage, bi-directional, dc-to-dc converter that boosts the 200V battery up to a maximum of 500Vdc link, 
+or bucks the higher voltage dc link (that may range from 200–500V) down to charge the 200V battery. 
+=====PAGE 21
+ 
+13 
+ 
+Fig. 2.9.  2004 Prius inverter and converter unit. 
+ 
+2.2.6 Battery 
+ 
+A compact, high-performance nickel-metal hydride rechargeable battery is used in the 2004 Prius.  The 
+battery consists of 28 low-voltage modules (7.2V each) connected in series to produce a nominal 201.6V.  
+It provides electricity to the motor and receives charging energy from the generator.  The specified power 
+output from the battery is 21 kW. 
+ 
+ 
+ 
+=====PAGE 22
+ 
+14 
+3.  LABORATORY TESTING 
+ 
+Laboratory testing of the 2004 Prius hybrid electric drive system and its components is being conducted 
+at ANL and ORNL.  The objectives of these testing programs are to characterize the functional 
+performance of the hybrid electric drive system and to understand the design methodology used in the 
+construction of its various components, specifically the generator, traction motor, inverter, and coolant 
+system. 
+ 
+3.1 ANL VEHICLE-LEVEL PERFORMANCE TESTS 
+ 
+Beginning in early 2004, a vehicle-level performance-testing program was initiated at ANL.  Objectives 
+of this ongoing collaboration are to determine the operating characteristics and to quantify efficiencies of 
+the 2004 Prius hybrid electric drive system as originally installed in the vehicle.  The tests are being 
+conducted at its advanced powertrain research facility under both steady state and dynamic conditions.  
+To acquire the necessary electrical data, all accessible power flow points were instrumented to measure 
+voltage and current.  Power measurements were obtained between the following locations: 
+• Generator and inverter (Phase A current, Phase B current, A-C voltage, B-C voltage), 
+• Traction motor and inverter (Phase A current, Phase B current, A-C voltage, B-C voltage) , 
+• Boost converter and battery (battery current, battery dc voltage), and 
+• Boost converter to main inverters (dc voltage, current). 
+ 
+Test variables that were measured are identified in Table 3.1. 
+ 
+Table 3.1.  Measurement variables for ANL testing program 
+Variable description Variable  designation Measurement type 
+Generator Power In P genAC Electrical 
+Motor Power Out (to wheels) P mtr Mechanical 
+Inverter Power Out (inverter to 
+motor) PmtrAC Electrical 
+Boost Power High Side P boostHI Electrical 
+Battery Power (battery dc link) P BATT Electrical 
+ 
+Each test run was conducted with the air conditioner compressor inverter and the auxiliary 12V dc-dc 
+converter disabled.  To ensure precise acceleration and speed settings during the tests, the accelerator 
+position was remotely controlled. 
+ 
+3.1.1 Recent Work and Tests 
+ 
+The ANL chassis dynamometer is normally setup to monitor vehicle emissions under various driving 
+cycles.  Testing of a HEV requires a greater monitoring effort to cover the additional electrical devices 
+incorporated in the vehicle.  In addition, the joint ANL and ORNL testing effort requires very precise 
+power measurements to fully characterize 2004 Prius performance.  The test setup for the 2004 Prius 
+hybrid electric drive system involves current and voltage measurements at numerous points within the 
+system.  Figure 3.1 shows the configuration of the basic electrical components for the 2004 Prius hybrid 
+=====PAGE 23
+ 
+15 
+electric drive system and the locations of the installed instrumentation.  Details about the ANL inverter 
+modifications are discussed in Sect. 4.3.  
+ 
+Buck 
+Boost 
+Converter
+Motor 
+Inverter
+200V 
+Battery
+Generator
+Generator 
+Inverter
+GMR
+GMR
+CT CT
+CT V
+V
+CT
+Motor
+V
+V
+CT
+CT
+V
+V
+CT Current Transducer  
+ 
+Voltage Measurement 
+ 
+ 
+Giant Magneto Resistive 
+Current SensorGMR
+V
+ 
+Fig. 3.1.  Instrumentation locations for ANL testing. 
+ 
+An example time trace of data being acquired during the tests is presented in Fig. 3.2.  It shows the power 
+flow in different parts of the hybrid electric drive system with the vehicle speed overlaid on the graph.  
+Review of this graph reveals that engine power is high when the vehicle is accelerating to higher speeds 
+and drops to zero when the vehicle speed is constant, thus allowing the electric motor to propel the 
+vehicle without assistance from the engine.  At the highest speeds, however, the engine and the motor 
+simultaneously supply power for the vehicle.  The testing is providing additional data needed to fully 
+characterize vehicle-level performance, but calibration checks are currently being performed on the power 
+sensing equipment to resolve possible offsets and discrepancies in the data.  
+ 
+Another example data plot that illustrates the relationship between battery power, boost converter power, 
+and motor power is shown in Fig. 3.3.  This data was acquired under controlled conditions in which all 
+auxiliary equipment was switched off (i.e., air conditioning compressor inverter and 12V dc-to-dc 
+converter) so the battery, boost, and motor power levels would be directly related to each other.  Boost 
+power is very close to the battery power because boost converters have low losses.  Motor electrical 
+power should be approximately the same but slightly lower due to efficiency losses in the motor inverter.  
+Gross efficiencies can be inferred from this data, but more detailed efficiency results are expected as 
+testing continues.  Although this graph validates the measurement results, slight discrepancies in the data 
+and others factors indicate the need to verify the sensor calibrations and data acquisition system settings.  
+This verification process has been initiated and will be completed in the near future. 
+ 
+ 
+ 
+ 
+ 
+=====PAGE 24
+ 
+16 
+ 
+ 
+Another example data plot that illustrates the relationship between battery power, boost converter power, 
+and motor power is shown in Fig. 3.3.  This data was acquired under controlled conditions in which all 
+auxiliary equipment was switched off (i.e. air conditioning compressor inverter and 12V dc-to-dc 
+converter) so the battery, boost, and motor power levels would be directly related to each other.  Boost 
+power is very close to the battery power because boost converters have low losses.  Motor electrical 
+power should be approximately the same but slightly lower due to efficiency losses in the motor inverter.  
+Gross efficiencies can be inferred from this data, but more detailed efficiency results are expected as 
+testing continues.  Although this graph validates the measurement results, slight discrepancies in the data 
+and other factors indicate the need to verify the sensor calibrations and data acquisition system settings.  
+This verification process has been initiated and will be completed in the near future. 
+ 
+2004 Toyota Prius THS II
+ANL Chassis Dynamometer Power Flow Evaluation
+-30.0
+-20.0
+-10.0
+0.0
+10.0
+20.0
+30.0
+40.0
+250 300 350 400 450 500 550 600
+Time (sec)
+Power (kW)
+0
+10
+20
+30
+40
+50
+60
+Miles per Hour
+Buck/Boost
+Traction Motor
+Generator
+Engine
+Vehicle Speed
+Fig. 3.2.  Sample power measurements under varying speed conditions. 
+=====PAGE 25
+ 
+17 
+Power Comparisons with Vehicle Near 8 MPH
+0.000
+0.100
+0.200
+0.300
+0.400
+0.500
+0.600
+7.8 8 8.2 8.4 8.6 8.8 9 9.2
+Speed (mph)
+Power (kW)
+Battery Power Boost Power Motor Power
+ 
+Fig. 3.3.  Sample power measurements under controlled speed conditions. 
+ 
+3.1.2 Future Test Plan 
+ 
+Future testing at ANL will involve the following additional measurements: 
+• Boost converter and generator on internal dc link (current, dc voltage), and 
+• Boost converter and traction motor on internal dc link (current, dc voltage). 
+ 
+In addition, modifications are being made to another inverter-converter unit that will be used in ORNL 
+component-level testing.  These modifications are discussed in Sect. 4.3.   
+ 
+3.2 ORNL COMPONENT-LEVEL PERFORMANCE AND VALIDATION TESTS 
+ 
+The hybrid electric drive system for the 2004 Prius was also tested at ORNL under a variety of operating 
+conditions to characterize its electrical and mechanical performance.  Objectives of the testing program 
+were to measure motor and generator back-emf voltages, evaluate motor starting torque capacity, and 
+determine gearbox-related power losses over a specified range of shaft speeds and lubricating oil 
+temperatures.  To eliminate effects of engine friction from the evaluation, the engine was removed from 
+the system during the tests. 
+=====PAGE 26
+ 
+18 
+Accomplishing the testing program objectives required connecting the hybrid electric drive system to a 
+dynamometer that was capable of providing the power needed to turn the system components at specified 
+rotational speeds.  To ensure that both axles rotated at the same speed, the differential was modified so the 
+internal gears of the differential could not rotate.  By blocking rotation of these gears, it was possible to 
+measure torque from one of the two drive wheel axles.  In this modified configuration, the gear reduction 
+ratio, which is a function of the number of gear teeth, was determined to be 4.113 motor rotations to one 
+axle rotation. 
+ 
+To understand effects of oil temperature on power loss, a system for heating the gearbox lubricating oil to 
+a specified nominal temperature was developed and used during the tests.  In this blocked differential 
+configuration, the following measurements were obtained: 
+ 
+• The gear ratio from the motor shaft to the dynamometer was measured, calculated, and 
+documented. 
+• The gear, windage, cogging, and other friction losses were measured without energizing the 
+generator or the motor.  Measurements were obtained with the engine spline free spinning and 
+with it locked. 
+ 
+For motor testing, the engine input spline was allowed to float with either the motor or the dynamometer 
+providing the driving power.  During the generator tests, the engine spline was fixed from rotating which 
+effectively locks the planetary carrier arm.  In this configuration, the planetary gear train transmitted 
+torque to the generator shaft.  Details of the power split device and the gear train that connects the motor 
+to the wheels are presented in Figs. 2.4 and 2.5. 
+ 
+To provide a better understanding of the thermal management system, gearbox lubricating oil temperature 
+and hybrid drive coolant system flow data were collected as part of the overall testing effort.   A diagram 
+showing the lubricating and cooling oil inside the three compartments of hybrid drive housing is 
+presented in Fig. 2.3.  This figure also presents the hybrid drive coolant system flow rate and pressure that 
+were determined as part of the testing effort.  Besides lubricating the bearings and gears, this oil also 
+removes excess heat from the gears, motor, and generator and transfers it to the hybrid drive system 
+coolant. 
+ 
+3.2.1 Locked Rotor Tests 
+ 
+A series of locked rotor tests1 was performed to determine general operating capabilities of the traction 
+motor.  To perform the motor starting torque evaluation, a lever arm was devised and calibrated to a zero 
+cogging torque position that corresponded to zero degrees.  The lever arm allowed the motor shaft 
+position to be incrementally moved in degree segments while otherwise remaining locked.  As significant 
+gear slack was detected throughout the system, a revised test method to access the motor shaft was 
+implemented to obtain the more accurate data presented in this report.  In the previous test setup, the 
+torque was obtained through the final drive gears and the differential gear of the transaxle.  This 
+introduces uncertainty, particularly if the unused differential gear unexpectedly absorbs torque.  The rotor 
+was originally positioned with a jack mechanism, which had significant slack when the direction of toque 
+changed.  The revised test setup uses a worm gear mechanism with a smooth position response and has 
+very little slack, preventing the rotor from changing position during operation.  The revised method 
+bypassed the final drive gears and provided direct access to the motor shaft.  Furthermore, the OEM 
+resolver was used to monitor rotor position in the revised tests, as opposed to using a mechanical readout 
+ 
+=====PAGE 27
+ 
+19 
+Various torque values were produced by supplying current to the motor windings at varying degrees of 
+shaft angle.  The resulting data were used to produce a plot, which is shown in Fig. 3.4, that represents 
+torque versus shaft angle at various current levels. Locked rotor torque and current were also studied to 
+characterize the startup torque capability of the motor.  Current and corresponding torque values are listed 
+in Table 3.2 and plotted in Fig. 3.5.  This series of tests was effective in characterizing the starting torque 
+capability of the 2004 Prius traction motor.   
+ 
+ 
+ 
+Fig. 3.4.  Locked rotor torque vs rotor position (revised test setup). 
+ 
+ 
+ 
+ 
+Prius Locked Rotor Torque
+-50.0
+0.0
+50.0
+100.0
+150.0
+200.0
+250.0
+300.0
+350.0
+0 20 40 60 80 100 120 140 160 180
+Rotor Position (Electrical Degrees)
+Torque (Nm)
+50
+75
+100
+125
+150
+200
+250
+=====PAGE 28
+ 
+20 
+  
+ 
+Fig. 3.5.  Peak locked rotor torque as a function of current (revised test setup). 
+ 
+ 
+ 
+0.0
+50.0
+100.0
+150.0
+200.0
+250.0
+300.0
+350.0
+400.0
+0 50 100 150 200 250 300
+DC Current (A mps)
+Peak Locked Rotor Torque (Nm)
+=====PAGE 29
+ 
+21 
+Table 3.2.  Motor torque vs. motor shaft angle (revised test setup) 
+Electrical Current (Amps) 
+Position 50 75 100 125 150 200 250 
+0 -1.9 -0.6 3.5 5.3 3.6 6.0 10.0
+8 0.7 2.4 0.7 0.0 -7.6 -9.6 -10.1
+16 1.0 -2.8 -8.1 -15.0 -25.7 -37.6 -43.3
+24 0.2 -3.0 -9.0 -17.0 -24.7 -35.4 -46.2
+32 1.9 -2.3 -5.8 -12.0 -17.3 -26.7 -33.8
+40 7.3 6.1 6.1 2.0 -3.5 -11.7 -16.4
+48 14.5 11.8 10.4 9.0 7.4 0.0 -1.9
+56 19.6 20.8 22.0 24.0 25.8 27.0 31.7
+64 25.8 34.0 41.0 53.0 54.8 62.0 78.1
+72 34.1 48.3 61.0 72.0 83.6 99.2 114.2
+80 45.5 64.0 82.0 96.0 109.9 132.0 158.5
+88 48.2 72.4 95.0 116.0 127.8 157.0 181.6
+96 55.8 81.9 109.0 135.0 151.0 189.2 222.0
+104 63.9 92.6 125.0 151.0 177.4 214.3 255.0
+112 73.1 112.5 149.0 182.0 208.1 258.6 302.0
+120 74.0 117.7 157.0 193.0 223.0 277.0 324.0
+128 70.9 114.1 158.0 199.0 229.0 286.1 337.0
+136 59.1 102.1 149.0 191.0 223.0 280.4 332.0
+144 50.2 89.0 136.0 192.0 221.0 286.6 339.0
+152 47.3 79.0 120.0 162.0 198.2 271.2 331.0
+160 38.8 63.5 98.0 133.0 159.6 228.2 287.0
+168 19.0 33.0 59.0 82.0 99.7 134.2 175.0
+176 3.4 7.1 20.4 30.0 25.3 58.3 87.0
+ 
+3.2.2 Back-EMF Tests 
+ 
+The back-emf voltage generated by the motor and the generator was measured using two slightly different 
+hybrid electric drive system configurations.  Test conditions and component arrangements for the motor 
+and generator tests are defined in Table 3.3.  During the tests, an oscilloscope was used to measure both 
+rms‡ (Vrms) and peak (Vpeak) back-emf voltage values. 
+ 
+                                                      
+‡ Root mean square (rms). 
+=====PAGE 30
+ 
+22 
+Table 3.3.  Test conditions for back-emf voltage measurements 
+ 
+Test condition Motor tests Generator tests 
+Shaft speed range, rpm 500 to 6000 1000 to 6500 
+Oil temperature range, °C 25 to 80 25 to 80 
+Motor rotor Installed Installed 
+Oil pump Installed Installed 
+Sun gear Installed Installed 
+Planetary gears Installed Installed 
+Rotating components: 
+• Motor 
+• Generator 
+• Planetary gears 
+ 
+Functional 
+Idle 
+Idle 
+ 
+Functional 
+Functional 
+Functional 
+ 
+3.2.2.1 Motor tests 
+ 
+Measured back-emf voltage values from the motor are shown in Table 3.4 and plotted in Fig. 3.6.  The 
+lubricating oil temperature during this motor test was a nominal 25°C.  It should be noted that the Vpeak 
+to Vrms ratio is greater than the square root of 2 because of the harmonics content in the back-emf. 
+ 
+Table 3.4.  Back-emf voltage measurements for the 2004 Prius motor 
+ 
+Axle 
+speed, 
+rpm 
+Motor shaft 
+speed, rpm 
+Axle 
+torque, Nm Frequency, Hz Scaled back-emf (Vrms) Scaled back-emf (Vpeak) 
+122 502 8.0 33.8 42.0 75 
+243 1000 8.4 66.5 85.7 150 
+365 1502 9.3 99.8 132.3 225 
+486 1999 10.2 134.4 181.6 300 
+608 2501 10.8 168.1 221.8 350 
+729 2999 11.3 200.2 269.3 425 
+851 3501 12.0 233.9 315.7 500 
+972 3999 12.6 265.4 354.6 575 
+1094 4501 13.1 295.7 405.5 625 
+1215 4999 13.6 333.0 440.4 700 
+1337 5500 14.6 366.3 503.4 775 
+1458 5998 15.6 401.3 539.8 850 
+Note:  Testing was conducted with the differential gears blocked from rotating and oil near room temperature. 
+ 
+=====PAGE 31
+ 
+23 
+0
+100
+200
+300
+400
+500
+600
+700
+800
+900
+0 500 1000 1500 2000 2500 3000 3500 4000 4500 5000 5500 6000 6500
+Motor Shaft Speed, rpm
+Vrms
+Vpeak
+ 
+ 
+Fig. 3.6.  Motor back-emf voltage vs. motor shaft speed. 
+ 
+3.2.2.2 Generator tests 
+ 
+Measured back-emf voltage values from the generator are shown in Table 3.5 and plotted in Fig. 3.7.  The 
+lubricating oil temperature during this generator test was a nominal 80°C. 
+ 
+Table 3.5.  Back-emf voltage measurements for the 2004 Prius generator 
+ 
+Axle 
+speed, 
+rpm 
+Generator 
+shaft speed, 
+rpm 
+Axle 
+torque, Nm Frequency, Hz Scaled back-emf (Vrms) Scaled back-emf (Vpeak) 
+100 1070 8.2 70.0 31.6 52.5 
+150 1605 9.4 109.4 49.4 80.0 
+200 2140 9.6 141.3 67.0 110.0 
+250 2675 9.0 180.6 83.5 135.0 
+300 3210 9.1 213.3 96.5 160.0 
+350 3745 9.5 247.9 113.5 190.0 
+400 4280 10.2 287.0 134.5 210.0 
+450 4815 10.8 320.6 144.5 240.0 
+500 5350 11.3 357.9 167.0 260.0 
+550 5885 11.6 392.2 182.0 290.0 
+600 6420 12.2 430.5 195.0 320.0 
+Note:  Testing was conducted with the differential gears blocked from rotating and a nominal oil 
+temperature of 80°C. 
+ 
+ 
+=====PAGE 32
+ 
+24 
+0
+20
+40
+60
+80
+100
+120
+140
+160
+180
+200
+220
+240
+260
+280
+300
+320
+340
+0 1000 2000 3000 4000 5000 6000 7000
+Generator Shaft Speed, rpm
+Vrms
+Vpeak
+ 
+Fig. 3.7.  Generator back-emf voltage vs. generator shaft speed. 
+ 
+In order to mechanically link the generator into the system, the engine shaft was not allowed to rotate 
+during the tests (i.e., the planetary carrier was fixed from rotating).  Using this arrangement allowed the 
+generator to either drive or be driven by the hybrid drive gear train.  The location of the planetary carrier 
+relative to the other hybrid electric drive system components is shown in Fig. 2.4. 
+ 
+3.2.3 Hybrid Drive System Losses Tests 
+ 
+Three types of power losses that affect the overall efficiency of the hybrid electric drive system were 
+studied.  These losses, which are reported in watts (W), include: (1) gear losses; (2) motor rotor losses; 
+and (3) planetary gears, sun gear, and generator rotor losses.  Determining the magnitude of each of these 
+types of losses was achieved by separately testing three hybrid drive system configurations at different 
+motor shaft speeds and lubricating oil temperatures.  Components installed as part of each configuration 
+are identified in Table 3.6. 
+ 
+Table 3.6.  Component configurations for loss determinations 
+Component Configuration A Conf iguration B Configuration C 
+Engine Not installed Not installed Not installed 
+Motor rotor Installed Removed* Removed 
+Generator rotor Installed Installed Removed 
+Sun gear Installed Installed Removed 
+Planetary gears Installed Installed Removed 
+Main drive gears, drive 
+chain, and differential Installed Installed Installed 
+*A substitute rotor that provides no loading was installed in place of the motor rotor in order to 
+provide the necessary mechanical support for the adjacent gearbox and planetary components. 
+ 
+=====PAGE 33
+ 
+25 
+Overall power loss for the entire hybrid drive system was determined by testing the components included 
+in Configuration A.  Losses associated with the motor rotor were determined by testing the components 
+included in Configuration B.  These tests were conducted with the motor rotor removed and a simulated 
+rotor‡ installed in its place.  For Configuration C additional components including the generator rotor, sun 
+gear, and planetary gears were removed leaving only the main drive gears, drive chain, and differential.  
+Under these test conditions, it was possible to determine the gear losses.  This testing approach also made 
+it possible to determine losses associated with the planetary gears, generator rotor, and sun gear by 
+subtracting the motor rotor losses and the gear losses from the losses for the entire hybrid electric drive 
+system.  Loss values determined with the lubricating oil near room temperature are shown in Table 3.7 
+and plotted in Fig. 3.8. 
+ 
+Table 3.7.  Summary of hybrid drive system losses 
+ 
+Axle 
+speed, 
+rpm 
+Motor 
+shaft 
+speed, 
+rpm 
+Gear losses, W Motor rotor losses, W Planetary gears, generator rotor, and sun gear losses, W Hybrid drive system losses, W 
+120 494 74.9 19.8 7.1 102 
+243 1000 158.5 31.6 23.7 214 
+366 1506 261.8 60.2 33.2 355 
+484 1991 369.8 109.0 40.5 519 
+608 2501 487.9 135.9 63.6 687 
+731 3007 617.2 161.7 84.2 863 
+851 3501 745.2 205.3 118.8 1069 
+972 3999 915.6 242.1 125.5 1283 
+1095 4505 1058.2 297.4 145.2 1501 
+1215 4999 1220.8 323.9 186.5 1731 
+1335 5492 1425.2 404.9 214.3 2044 
+1460 6006 1645.3 472.8 264.9 2383 
+Note: Testing was conducted with the differential gears blocked from rotating and oil near room temperature. 
+ 
+ 
+                                                      
+‡ The simulated rotor was simply a dummy shaft and bearings required to hold the place of the rotor and keep other 
+components in their appropriate positions. 
+=====PAGE 34
+ 
+26 
+0
+500
+1000
+1500
+2000
+2500
+3000
+0 1000 2000 3000 4000 5000 6000 7000
+Motor Shaft Speed, rpm
+Motor Rotor
+Planetary Gears, Sun Gear,
+Generator Rotor
+Gears, Chain, 
+Differential
+Hybrid Drive System
+Fig. 3.8.  Hybrid electric drive system and component losses at 25°C. 
+ 
+Losses that were determined for Configuration B at various elevated lubricating oil temperatures are listed 
+in Tables 3.8–3.13.  As Fig. 3.9 indicates, losses tend to decrease as the lubricating oil temperatures 
+increases. 
+ 
+Table 3.8.  Configuration B losses at a nominal oil temperature of 28°C 
+ 
+Axle speed, rpm Motor shaft speed, rpm Axle torque, Nm Losses, W Oil temperature, °C 
+122 502 5.8 72.8 27.0 
+243 1000 6.7 170.4 27.0 
+365 1502 7.6 291.1 27.0 
+486 1999 7.9 400.2 28.0 
+608 2501 8.4 534.6 28.5 
+729 2999 8.9 681.0 29.0 
+851 3501 9.4 837.3 29.0 
+972 3999 9.8 997.0 29.5 
+1094 4501 10.3 1180.5 30.0 
+1215 4999 10.7 1360.7 30.5 
+1337 5500 11.2 1565.0 31.5 
+1458 6006 12.1 1849.0 32.0 
+ 
+ 
+=====PAGE 35
+ 
+27 
+Table 3.9.  Configuration B losses at a nominal oil temperature of 40°C 
+ 
+Axle speed, rpm Motor shaft speed, rpm Axle torque, Nm Losses, W Oil temperature, °C 
+ 122 502 5.3 66.6 40.5 
+ 243 1000 6.0 152.6 40.5 
+ 365 1502 6.7 256.7 40.5 
+ 486 1999 7.2 364.7 41.0 
+ 608 2501 7.7 490.0 41.0 
+ 729 2999 8.2 627.4 41.5 
+ 851 3501 8.5 757.1 42.0 
+ 972 3999 9.1 925.8 42.5 
+ 1094 4501 9.5 1088.8 43.0 
+ 1215 4999 10.2 1297.1 44.0 
+ 1337 5500 10.6 1481.1 44.5 
+ 1458 6006 11.3 1726.8 45.0 
+ 
+Table 3.10.  Configuration B losses at a nominal oil temperature of 50°C 
+ 
+Axle speed, rpm Motor shaft speed, rpm Axle torque, Nm Losses, W Oil temperature, °C 
+122 502 5.2 65.3 50.0 
+243 1000 6.0 152.6 50.5 
+365 1502 6.5 249.0 51.0 
+486 1999 7.0 354.6 51.5 
+608 2501 7.4 470.9 51.0 
+729 2999 7.9 604.4 51.5 
+851 3501 8.3 739.3 52.0 
+972 3999 8.6 874.9 52.0 
+1094 4501 9.1 1043.0 52.5 
+1215 4999 9.7 1233.5 53.0 
+1337 5500 10.2 1425.2 53.5 
+1458 6006 10.7 1635.1 54.5 
+ 
+ 
+=====PAGE 36
+ 
+28 
+Table 3.11.  Configuration B losses at a nominal oil temperature of 60°C 
+ 
+Axle speed, rpm Motor shaft speed, rpm Axle torque, Nm Losses, W Oil temperature, °C 
+122 502 5.0 62.8 59.5 
+243 1000 5.5 139.9 59.5 
+365 1502 6.2 237.5 60.0 
+486 1999 6.8 344.5 60.0 
+608 2501 7.2 458.2 60.0 
+729 2999 7.9 604.4 60.0 
+851 3501 8.3 739.3 60.0 
+972 3999 8.6 874.9 60.0 
+1094 4501 8.9 1020.0 60.5 
+1215 4999 9.4 1195.4 61.0 
+1337 5500 10.0 1397.3 61.5 
+1458 6006 10.6 1619.8 62.0 
+ 
+Table 3.12.  Configuration B losses at a nominal oil temperature of 70°C 
+ 
+Axle speed, rpm Motor shaft speed, rpm Axle torque, Nm Losses, W Oil temperature, °C 
+122 502 4.7 59.0 70.0 
+243 1000 5.5 139.9 70.0 
+365 1502 6.2 237.5 70.0 
+486 1999 6.8 344.5 70.0 
+608 2501 7.1 451.8 70.0 
+729 2999 7.7 589.1 69.5 
+851 3501 8.2 730.4 69.5 
+972 3999 8.3 844.4 69.5 
+1094 4501 8.8 1008.6 70.0 
+1215 4999 9.1 1157.2 70.5 
+1337 5500 9.6 1341.4 71.0 
+1458 6006 10.1 1543.4 71.5 
+ 
+ 
+=====PAGE 37
+ 
+29 
+Table 3.13.  Configuration B losses at a nominal oil temperature of 80°C 
+ 
+Axle speed, rpm Motor shaft speed, rpm Axle torque, Nm Losses, W Oil temperature, °C 
+122 502 4.0 50.2 82.5 
+243 1000 4.4 111.9 82.0 
+365 1502 5.5 210.7 80.5 
+486 1999 6.1 309.0 80.5 
+608 2501 6.6 420.0 80.5 
+729 2999 7.2 550.9 81.0 
+851 3501 7.8 694.8 81.0 
+972 3999 8.2 834.2 81.0 
+1094 4501 8.5 974.2 81.0 
+1215 4999 8.8 1119.1 81.5 
+1337 5500 9.2 1285.5 82.0 
+1458 6006 9.7 1482.3 82.0 
+ 
+0
+400
+800
+1200
+1600
+2000
+0 1000 2000 3000 4000 5000 6000 7000
+Motor Shaft Speed, rpm
+Run at 28¡ C (Oil Temp.)
+Run at 40¡ C (Oil Temp.)
+Run at 50¡ C (Oil Temp.)
+Run at 60¡ C (Oil Temp.)
+Run at 70¡ C (Oil Temp.)
+Run at 80¡ C (Oil Temp.)
+Increasing 
+Temperature
+ 
+ 
+Fig. 3.9.  Configuration B losses as a function of oil temperature. 
+=====PAGE 38
+ 
+30 
+4.  INVERTER AND CONVERTER EVALUATION 
+ 
+The inverter that is part of the hybrid electric drive system was partially disassembled to reveal its 
+architecture, to identify its method of cooling, and to understand the manufacturing techniques used in its 
+construction.  A description of the inverter and its components is provided in Sect. 2.2.5. 
+ 
+4.1 FUNCTIONAL AND ARCHITECTURE STUDY 
+ 
+After careful study of a 2003 and 2004 Prius inverter, differences were noted between the two models.  
+The 2004 inverter is packaged in roughly the same volume as the 2003 unit; however, the 2004 inverter 
+contains the new buck/boost converter in addition to the motor, generator, air conditioning compressor 
+inverter, and dc-to-dc inverter and converter. 
+ 
+The 2004 Prius inverter is cooled using a cold plate located in the center of the package.  This cold plate 
+serves as a separator between the generator-motor-boost sections that are located above the cold plate and 
+the air conditioning compressor inverter and dc-to-dc converter located below the cold plate.  The cold 
+plate transfers excess heat from the inverter to the hybrid drive system coolant as it circulates through 
+internal passages in the cold plate.  A flow diagram for the hybrid drive system coolant is presented in 
+Fig. 2.3.  The main inverter sections (motor and generator) are packaged in one module referred to as the 
+“12 pack.”  The boost converter is a separate module from the 12 pack. 
+ 
+The main dc link capacitors in the 2004 Prius are slightly smaller in volume than those in the 2003 Prius 
+and are packaged in a plastic module making them different from the commercially available can-type 
+electrolytic capacitors used in the 2003 model.  Most of the integrated circuits in the 2004 Prius are 
+identified with a Toyota label, as compared to those in the 2003 unit that used commercially available 
+electronic components. 
+ 
+4.2 CONTROL DEVELOPMENT 
+ 
+In preparing for future component-level tests, the inverter is being modified to operate and properly 
+control the Prius traction motor and generator while outside the vehicle.  Accomplishing this objective 
+requires an understanding of the interface between the inverter and the Prius control system.  Speed and 
+position feedback signals need to be understood, and algorithms and interfaces need to be developed to 
+provide control signals to the inverter and converter power devices. 
+ 
+Currently, the RT-LAB real-time computing platform from OPAL-RT Technologies is being used to 
+model and replace the Prius onboard control system.  The RT-LAB system interfaces with the MATLAB 
+SIMULINK software for quick controller development without tedious assembler programming.  The 
+system consists of a host PC running a user-selected operating system and two target PCs running the 
+QNX Neutrino operating system.  One of the PCs is a dual-processor computer with additional counter, 
+encoder, and analog/digital I/O PCI boards. 
+ 
+The model of the Prius controller and a user interface is built in MATLAB SIMULINK using both built-
+in SIMULINK blocks and RT-LAB blocks.  Using the Real-Time Workshop Toolbox of SIMULINK, the 
+model is converted to C-source code and the executable is uploaded to the target PCs. The controller 
+software runs on two target PCs that communicate with each other through a firewire connection while 
+the host computer is used to command the controller through an ethernet connection.  The software allows 
+the control development to be flexible and versatile, with the capability of quickly making required 
+development changes.  This approach bypasses some of the more difficult hardware development efforts 
+=====PAGE 39
+ 
+31 
+required to allow the inverter to be controlled outside the vehicle.  It also enhances the ability to make 
+changes during testing, if required. 
+ 
+When this work is completed, inverter performance will be verified by driving simple resistive or 
+inductive loads.  After verification is completed, the inverter will then be used to operate the traction 
+motor and generator during the component-level performance tests in a motor test cell. 
+ 
+4.3 INVERTER MODIFICATIONS AT ANL 
+ 
+A 2004 Prius inverter is being modified at ANL with installation of instrumentation to allow control of 
+the system and to provide an effective way to monitor power flow through the inverters and converters.  
+Currently, a preliminary version of this instrumentation is being used to perform 2004 Prius testing on the 
+ANL chassis dynamometer.  Additional information about these tests is presented in Sect. 3.1.   
+ 
+The inverter that will be used for the ORNL component-level tests is currently being modified with 
+conventional sensors that are similar in design to those installed in the ANL inverter.  Changes that are 
+being made include installation of: 
+ 
+1. Shunt-style current sensors on dc link bus bars on both the 200V and 500V sides of the boost 
+converter, 
+2. Voltage divider sensing points on the 200V and 500V bus bars, 
+3. A shunt-style current sensor on the 12V auxiliary charging system, and 
+4. A shunt-style current sensor on the 200V dc-to-dc converter for the air conditioning compressor 
+inverter drive. 
+ 
+Additional inverter instrumentation is required to achieve all the ORNL component-level testing goals.  
+This additional instrumentation is non-standard and involves developmental sensors and installation 
+techniques.  Issues related to this development include: 
+ 
+• Installation of Giant Magneto Resistive (GMR) current sensors directly on the dc bus bars 
+(embedded in the module) to sense current in the feed to the traction motor inverter section. 
+• Installation of GMRs on the dc bus bars that feed the generator inverter section. 
+ 
+The GMRs, which supplement the conventional sensors being installed on the inverter and converter 
+sections, are much more difficult to install and are very intrusive into the inverter, thus requiring very 
+careful design and installation.  These special sensors are important because they will allow power flow 
+inside the inverter and converter package to be resolved (separate power flow to and from the motor and 
+power flow from the generator are normally mixed on the internal dc link and packaged so tightly inside 
+the housing that it is difficult to measure as separate power quantities).  These sensors were specified 
+because they are very small and the space in which they are being placed is very restricted, and because 
+they provide a way to resolve all the separate power flows in the hybrid electric drive system.  This 
+instrumentation scheme, which is depicted in Fig. 3.1, will allow ORNL to best evaluate the operating 
+methods and electrical and thermal performance of the hybrid electric drive system. 
+ 
+Inverter modifications by ANL are nearing completion and the unit should be ready for operation in the 
+near future. 
+=====PAGE 40
+ 
+32 
+5.  SUMMARY AND CONCLUSIONS 
+ 
+This interim report describes the portion of the 2004 Prius hybrid electric drive system evaluation that has 
+been completed to date.  To minimize possible confusion, results of the evaluation are subdivided into 
+two separate discussions depending on the location where the work was performed.  
+ 
+Vehicle-level (chassis dynamometer based) performance testing was conducted at the APRF located at 
+ANL.  Testing involved the following activities: 
+ 
+• Completion of basic instrumentation required for monitoring the inverter,  
+• Installation of a shaft torque sensor,  
+• Development of an interface with the onboard Toyota diagnostics computer,  
+• Collection of initial data, and  
+• Calibration checks of the testing equipment and instrumentation.   
+ 
+Further testing will be conducted at the ANL facility in fiscal year 2005. 
+ 
+Component-level performance and validation testing was conducted at the PEEMRC located at ORNL.  
+Testing involved:  
+ 
+• Characterizing overall motor performance,  
+• Performing locked rotor tests at varying torque angles,  
+• Collecting back-emf voltage waveforms for both the generator and traction motor, and  
+• Determining gear, bearing, and other friction losses for various operating speeds and lubricating oil 
+temperatures. 
+ 
+Additional tests will be conducted at the ORNL facility the first quarter of fiscal year 2005.   
+ 
+Results of follow-on testing will be documented in a final report that will include a comparison of 
+vehicle-level and component-level performance.  
+ 
+5.1 FINDINGS AND OBSERVATIONS 
+ 
+Initial vehicle-level data collected at ANL shows that the data acquisition scheme would provide adequate 
+data to determine efficiencies of the basic hybrid electric drive system components such as the motor, 
+generator, and inverter.  It must reflect patterns and control schemes during various parts of a driving 
+cycle.  Sensor calibrations and equipment checks are needed to validate the data.  This work is currently 
+proceeding. 
+ 
+Component-level testing at ORNL revealed that gearbox related friction losses were found to be 
+significant.  These losses are approximately 2.4 kW at a motor speed of 6000 rpm.  The predominant loss 
+of about 1.6 kW is associated with the main reduction gears and drive chain, while the motor, power split 
+device, and generator yielded losses of about 0.8 kW.  Gear train losses are primarily associated with oil 
+splashing within the hybrid drive housing and oil slinging from the generator and motor rotors to provide 
+needed lubrication and removal of excess heat.  These losses, which are summarized in Table 5.1, were 
+determined with the lubricating oil at or near room temperature (about 25°C).  The tests also revealed that 
+=====PAGE 41
+ 
+33 
+overall losses decreased about 20% when the temperature of the lubricating oil increased from 27–80°C.  
+This finding indicates that total losses for the hybrid electric drive system equal approximately 1.9 kW at 
+a lubricating oil temperature of 80°C. 
+ 
+Table 5.1.  Summary of gear train losses at 25°C 
+ 
+Component Contribution to loss, % 
+Reduction Gears and 
+Drive Chain 
+68 
+Motor Rotor 21 
+Generator and 
+Planetary Gears 
+11 
+ 
+Gear reduction ratios were determined and documented for both the motor rotor and the generator rotor 
+(with engine spline locked).  This determination was primarily performed to allow accurate calculation of 
+speed, torque, and loads, but the findings also provided a basis for comparison with other drives and to 
+identify engineering choices and compromises that were made as part of the overall design process.  The 
+following relationships are based on results of the gear reduction determinations: 
+ 
+2004 Prius Motor Speed  = (4.113) (Axle Speed)  
+2003 Prius Motor Speed  = (3.905) (Axle Speed) 
+2004 Prius Generator Speed  = (10.7) (A xle Speed with engine spline locked) 
+ 
+Motor and generator testing yielded back-emf voltage and frequency data.  During the tests, a 
+dynamometer drive was used to control motor speed and generator speed.  Results of the back-emf testing 
+are summarized in Table 5.2.  
+ 
+Table 5.2.  Summary of back-emf test results 
+ 
+Test Conditions Results 
+Motor back-emf (6000 rpm) 540 Vrms 
+Motor Volts/Hertz 1.33 Vrms/Hz 
+Generator back-emf (6420 rpm) 195 Vrms 
+Generator Volts/Hertz 0.46 Vrms/Hz 
+ 
+A series of locked rotor tests was performed to determine general operating capabilities of the traction 
+motor.  In particular, the torque and current were studied during the locked rotor tests to characterize the 
+startup torque capability of the motor.  Current and corresponding torque values are presented in 
+Table 5.3 and discussed in detail in Ref. 1. 
+ 
+=====PAGE 42
+ 
+34 
+Table 5.3.  Summary of motor current and torque test results (revised) 
+ 
+Current, A Maximum torque, Nm 
+75 118 
+150 229 
+250 339 
+ 
+5.2 NEEDED RESEARCH AND DEVELOPMENT 
+ 
+Research and development activities that need to be accomplished to finalize electrical and mechanical 
+performance characterization of the THS II include the following tasks: 
+ 
+1. Receive the modified inverter from ANL and conduct the THS II inverter performance testing.  
+This work will be conducted at ORNL. 
+2. Evaluate thermal performance of the inverter under normal, full-load conditions.  This work will be 
+conducted at ORNL. 
+3. Evaluate the THS II hybrid drive thermal performance under normal, full-load conditions using the 
+inverter to power the system.  This work will be conducted at ORNL. 
+4. Continue the vehicle-level testing at ANL.  This work will involve validating testing equipment 
+calibration and finishing the vehicle-level performance evaluation of the THS II system.  Data 
+collected from these efforts will be used for comparison to data taken from the component-level 
+testing being conducted at ORNL.   
+5. Evaluate the ANL and ORNL data sets and prepare a final report that describes the testing that was 
+conducted to characterize the vehicle-level and component-level performance of the 2004 Toyota 
+Prius. 
+ 
+ 
+=====PAGE 43
+ 
+35 
+REFERENCES 
+ 
+1. J. S. Hsu, C. W. Ayers, C. L. Coomer, R. H. Wiles, S. L. Campbell, K. T. Lowe, and 
+R. T. Michelhaugh, Report on Toyota/Prius Motor Torque Capability, Torque Property, No-Load 
+Back-EMF, and Mechanical Losses, ORNL/TM-2004/185, UT-Battelle, LLC, Oak Ridge National 
+Laboratory, Oak Ridge, Tennessee, October 2004. 
+2. Prius Repair Manual, 1, Pub. No. RM1075U1, Toyota Motor Corporation, 2003. 
+3. Prius Repair Manual, 2, Pub. No. RM1075U2, Toyota Motor Corporation, 2003. 
+4. Prius Repair Manual, 3, Pub. No. RM1075U3, Toyota Motor Corporation, 2003. 
+5. J. S. Hsu, C. W. Ayers, and C. L. Coomer, Report on Toyota/Prius Motor Design and Manufacturing 
+Assessment, ORNL/TM-2004/137, UT-Battelle, LLC, Oak Ridge National Laboratory, Oak Ridge, 
+Tennessee, August 2004. 
+ 
+=====PAGE 44
+ 
+36 
+ORNL/TM-2004/247 
+ 
+ 
+INTERNAL DISTRIBUTION 
+ 
+1. D. J. Adams 13. C. B. Oland 
+2–4. C. W. Ayers 14. G. W. Ott, Jr. 
+5. E. C. Fox 15. R. H. Staunton 
+6–8. J. S. Hsu 16. Central Research Library 
+9–11. L. D. Marlino 17–18. ORNL Laboratory Records (OSTI) 
+12. S. C. Nelson, Jr. 19. ORNL Laboratory Records (RC) 
+ 
+EXTERNAL DISTRIBUTION 
+ 
+20. S. A. Rogers, U.S. Department of Energy, EE-2G/Forrestal Building, 1000 Independence Avenue, 
+S.W., Washington, D.C. 208585. 
+21. E. J. Wall, U.S. Department of Energy, EE-2G /Forrestal Building, 1000 Independence Avenue, S.W., 
+Washington, D.C. 208585. 

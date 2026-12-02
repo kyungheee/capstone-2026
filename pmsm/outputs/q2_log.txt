@@ -1,0 +1,19 @@
+Prius2004 done (fit 81s) t=587s
+GEM-IPM done (fit 79s) t=589s
+McMaster12kW done (fit 93s) t=594s
+CEITEC done (fit 100s) t=595s
+Estun400W done (fit 99s) t=599s
+BLY171D done (fit 95s) t=603s
+N           5     10    20
+strategy                  
+S0-BO     84.9  25.0   7.5
+S4-BO      8.0   7.2   6.7
+S4-LOC    10.0  10.6   9.4
+S4-RND    12.0  12.3  10.9
+N           5     10    20
+strategy                  
+S0-BO     65.8  22.0   6.1
+S4-BO      7.5   6.9   6.4
+S4-LOC     8.6   5.3   3.9
+S4-RND    37.8  29.5  26.4
+EXIT 0

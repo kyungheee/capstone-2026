@@ -1,0 +1,14 @@
+[
+ {"name": "BLY171D", "p": 4, "rs": 0.75, "ld": 1.0e-3, "lq": 1.0e-3, "psi": 0.0052, "j": 2.4019e-6, "i_max": 2.55, "u_dc": 24, "n_nom": 4000,
+  "source": "Anaheim BLY171D-24V-4000, MathWorks mcb.getPMSMParameters. Imax = 1.8 A x sqrt(2) (rated assumed RMS)."},
+ {"name": "Estun400W", "p": 4, "rs": 2.303403, "ld": 8.464367e-3, "lq": 8.464367e-3, "psi": 0.0605, "j": 3.10e-5, "i_max": 3.82, "u_dc": 310, "n_nom": 3000,
+  "source": "Estun EMJ-04APB22, TI MotorWare user.h (InstaSPIN ID) + Anaheim spec sheet L010976. Udc = 220 VAC rectified (assumed)."},
+ {"name": "CEITEC", "p": 21, "rs": 0.727, "ld": 3.29e-3, "lq": 3.12e-3, "psi": 0.0184, "j": 1e-3, "i_max": 8.0, "u_dc": 60, "n_nom": 900,
+  "source": "Zezula et al., arXiv 2504.12193 Table I; Imax, Udc from arXiv 2607.29195 Table I; n_nom from 2000 rad/s el. test point (assumed); J placeholder."},
+ {"name": "McMaster12kW", "p": 5, "rs": 0.1, "ld": 1.4e-3, "lq": 2.0e-3, "psi": 0.0725, "j": 1e-2, "i_max": 70.0, "u_dc": 300, "n_nom": 3000,
+  "source": "Y. Miao, PhD thesis, McMaster Univ. 2018, Table 3.2 (fitted base values); Udc from Miao et al. 2016. n_nom assumed; J placeholder."},
+ {"name": "Prius2004", "p": 4, "rs": 0.069, "ld": 1.5e-3, "lq": 3.4e-3, "psi": 0.1725, "j": 5e-2, "i_max": 250.0, "u_dc": 500, "n_nom": 1500,
+  "source": "ORNL/TM-2004/247 (p, Udc, base speed), ORNL/TM-2010/253 Table 2.7 (Rs), Miao 2018 Table 3.1 (Ld, Lq, psi; FEA fit). Imax = 250 A from ORNL locked-rotor tests (assumed); J placeholder."},
+ {"name": "GEM-IPM", "p": 3, "rs": 0.018, "ld": 0.37e-3, "lq": 1.2e-3, "psi": 0.066, "j": 0.03883, "i_max": 240.0, "u_dc": 300, "n_nom": 3000,
+  "source": "gym-electric-motor default PMSM (cites Brosch et al. TPEL 2020; Hanke et al. IEMDC 2019). Udc = GEM default supply 300 V."}
+]

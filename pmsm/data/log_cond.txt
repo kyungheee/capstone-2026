@@ -1,0 +1,11 @@
+18/162 tasks, 33s
+36/162 tasks, 56s
+54/162 tasks, 80s
+72/162 tasks, 104s
+90/162 tasks, 140s
+108/162 tasks, 166s
+126/162 tasks, 192s
+144/162 tasks, 219s
+162/162 tasks, 248s
+done 32724 248.64609098434448
+EXIT 0

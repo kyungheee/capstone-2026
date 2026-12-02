@@ -1,0 +1,6 @@
+,0
+condition,0.034
+motor family,0.017
+real motor (mismatch set),0.064
+gain point,0.266
+case (motor × condition),0.144

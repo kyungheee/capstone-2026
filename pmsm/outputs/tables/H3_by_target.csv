@@ -1,0 +1,12 @@
+,BLY171D,CEITEC,Estun400W,GEM-IPM,McMaster12kW,Prius2004
+Transfer·raw (N=0),538.9,102.7,593.5,51.8,113.9,9.5
+Transfer·τe-norm (N=0),207.6,84.8,884.6,108.9,78.7,3.7
+Transfer·Ts-norm (N=0),211.0,11.6,51.6,1.8,5.0,1.9
+Transfer·Ts-norm+feat (N=0),192.0,8.2,37.8,22.1,2.3,1.4
+Independent GP (N=20),151.9,23.3,74.3,4.7,19.2,2.5
+Transfer·Ts-norm (N=20),219.7,13.6,51.6,1.7,4.6,1.6
+Transfer·Ts-norm+feat (N=20),67.3,5.3,36.8,2.2,6.5,2.3
+Best of N random (N=20),188.1,49.1,102.6,6.3,25.4,1.5
+B1 copy (raw),1612.0,220.6,496.1,403.1,153.1,27.7
+B1' copy (Ts-norm),107.8,24.5,51.5,3.3,11.3,1.8
+B2 technical optimum,2.9,48.4,6.0,7.3,28.9,5.3

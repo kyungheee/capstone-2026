@@ -1,0 +1,31 @@
+{'raw': ((np.float64(-1.3), np.float64(2.23)), (np.float64(-0.74), np.float64(5.36))), 'M3': ((np.float64(-2.1), np.float64(0.5)), (np.float64(-2.8), np.float64(1.2))), 'M4': ((np.float64(-1.18), np.float64(3.12)), (np.float64(-1.88), np.float64(3.82))), 'M5': ((np.float64(-2.3), np.float64(0.3)), (np.float64(-5.82), np.float64(-0.12)))}
+[A] BLY171D: 200 runs, elapsed 3.9s
+[B] BLY171D raw: 441 runs, elapsed 12.8s
+[B] BLY171D M3: 441 runs, elapsed 21.4s
+[B] BLY171D M4: 441 runs, elapsed 30.2s
+[B] BLY171D M5: 441 runs, elapsed 38.2s
+[A] Estun400W: 200 runs, elapsed 41.8s
+[B] Estun400W raw: 441 runs, elapsed 49.6s
+[B] Estun400W M3: 441 runs, elapsed 57.5s
+[B] Estun400W M4: 441 runs, elapsed 65.6s
+[B] Estun400W M5: 441 runs, elapsed 73.4s
+[A] CEITEC: 200 runs, elapsed 77.2s
+[B] CEITEC raw: 441 runs, elapsed 85.1s
+[B] CEITEC M3: 441 runs, elapsed 93.0s
+[B] CEITEC M4: 441 runs, elapsed 101.0s
+[B] CEITEC M5: 441 runs, elapsed 108.9s
+[A] McMaster12kW: 200 runs, elapsed 112.5s
+[B] McMaster12kW raw: 441 runs, elapsed 120.5s
+[B] McMaster12kW M3: 441 runs, elapsed 128.8s
+[B] McMaster12kW M4: 441 runs, elapsed 136.6s
+[B] McMaster12kW M5: 441 runs, elapsed 144.5s
+[A] Prius2004: 200 runs, elapsed 148.1s
+[B] Prius2004 raw: 441 runs, elapsed 156.0s
+[B] Prius2004 M3: 441 runs, elapsed 163.8s
+[B] Prius2004 M4: 441 runs, elapsed 171.6s
+[B] Prius2004 M5: 441 runs, elapsed 179.5s
+[A] GEM-IPM: 200 runs, elapsed 183.1s
+[B] GEM-IPM raw: 441 runs, elapsed 191.0s
+[B] GEM-IPM M3: 441 runs, elapsed 198.8s
+[B] GEM-IPM M4: 441 runs, elapsed 206.8s
+[B] GEM-IPM M5: 441 runs, elapsed 215.7s

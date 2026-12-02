@@ -1,0 +1,26 @@
+[BLY171D] source GPs (1620 pts) t=49s
+[BLY171D] rep 0 t=68s
+[BLY171D] rep 1 t=86s
+[BLY171D] rep 2 t=105s
+[Estun400W] source GPs (1620 pts) t=186s
+[Estun400W] rep 0 t=205s
+[Estun400W] rep 1 t=224s
+[Estun400W] rep 2 t=243s
+[CEITEC] source GPs (1620 pts) t=300s
+[CEITEC] rep 0 t=319s
+[CEITEC] rep 1 t=338s
+[CEITEC] rep 2 t=357s
+[McMaster12kW] source GPs (1620 pts) t=428s
+[McMaster12kW] rep 0 t=447s
+[McMaster12kW] rep 1 t=466s
+[McMaster12kW] rep 2 t=483s
+[Prius2004] source GPs (1620 pts) t=538s
+[Prius2004] rep 0 t=558s
+[Prius2004] rep 1 t=576s
+[Prius2004] rep 2 t=594s
+[GEM-IPM] source GPs (1620 pts) t=650s
+[GEM-IPM] rep 0 t=673s
+[GEM-IPM] rep 1 t=696s
+[GEM-IPM] rep 2 t=714s
+total 714.5126531124115
+EXIT 0

@@ -1,0 +1,74 @@
+[
+ {
+  "motor": "BLY171D",
+  "corr_near10": 0.3879,
+  "corr_far10": -0.3305,
+  "rank_corr": -0.7893,
+  "rmse_zero": 0.2003,
+  "rmse_mean": 0.1946,
+  "rmse_g": 0.1605,
+  "gain_g_vs_mean_pct": 17.5337,
+  "nearest_other": "Estun400W",
+  "nearest_dist": 1.6098
+ },
+ {
+  "motor": "Estun400W",
+  "corr_near10": 0.4479,
+  "corr_far10": 0.1296,
+  "rank_corr": -0.471,
+  "rmse_zero": 0.2272,
+  "rmse_mean": 0.151,
+  "rmse_g": 0.1538,
+  "gain_g_vs_mean_pct": -1.8332,
+  "nearest_other": "BLY171D",
+  "nearest_dist": 1.6098
+ },
+ {
+  "motor": "CEITEC",
+  "corr_near10": 0.5321,
+  "corr_far10": -0.1929,
+  "rank_corr": -0.7231,
+  "rmse_zero": 0.2073,
+  "rmse_mean": 0.1496,
+  "rmse_g": 0.1319,
+  "gain_g_vs_mean_pct": 11.824,
+  "nearest_other": "Estun400W",
+  "nearest_dist": 2.1747
+ },
+ {
+  "motor": "McMaster12kW",
+  "corr_near10": 0.5461,
+  "corr_far10": -0.0067,
+  "rank_corr": -0.6225,
+  "rmse_zero": 0.2437,
+  "rmse_mean": 0.1491,
+  "rmse_g": 0.1392,
+  "gain_g_vs_mean_pct": 6.6081,
+  "nearest_other": "Prius2004",
+  "nearest_dist": 2.3207
+ },
+ {
+  "motor": "Prius2004",
+  "corr_near10": 0.7002,
+  "corr_far10": -0.2912,
+  "rank_corr": -0.7941,
+  "rmse_zero": 0.1399,
+  "rmse_mean": 0.1368,
+  "rmse_g": 0.076,
+  "gain_g_vs_mean_pct": 44.4363,
+  "nearest_other": "GEM-IPM",
+  "nearest_dist": 1.4745
+ },
+ {
+  "motor": "GEM-IPM",
+  "corr_near10": 0.7002,
+  "corr_far10": -0.2113,
+  "rank_corr": -0.7618,
+  "rmse_zero": 0.2689,
+  "rmse_mean": 0.1752,
+  "rmse_g": 0.129,
+  "gain_g_vs_mean_pct": 26.3862,
+  "nearest_other": "Prius2004",
+  "nearest_dist": 1.4745
+ }
+]

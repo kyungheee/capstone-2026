@@ -1,0 +1,22 @@
+Estun400W done (source fit 733s) t=1398s
+GEM-IPM done (source fit 866s) t=1479s
+Prius2004 done (source fit 880s) t=1480s
+McMaster12kW done (source fit 906s) t=1497s
+BLY171D done (source fit 921s) t=1504s
+CEITEC done (source fit 947s) t=1515s
+N        0      5     10    20    50
+model                               
+PHI    15.9    NaN   NaN   NaN   NaN
+RS      NaN  121.2  51.2  26.0  17.4
+RULE   36.5    NaN   NaN   NaN   NaN
+S0      NaN   97.7  36.9  19.5   8.9
+S1     13.8   12.1  10.9  11.2   8.5
+S2     12.6   11.7  10.9   9.6   6.6
+S4     11.4    9.3   9.4   9.9   9.4
+N         0      5      10     20     50
+model                                   
+S0       NaN  0.242  0.188  0.137  0.097
+S1     0.186  0.150  0.136  0.121  0.104
+S2     0.183  0.144  0.129  0.110  0.091
+S4     0.147  0.134  0.125  0.115  0.103
+EXIT 0

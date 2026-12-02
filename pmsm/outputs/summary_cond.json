@@ -1,0 +1,41 @@
+{
+ "n_conditions": 27,
+ "n_rows": 32724,
+ "rule_regret_median": 15.693330687523755,
+ "rule_share_gt20": 46.913580246913575,
+ "rule_regret_by_ref": {
+  "dynamic": 3.2,
+  "ramp": 340.8,
+  "step": 8.9
+ },
+ "rule_regret_by_speed": {
+  "0.2": 4.7,
+  "0.5": 7.6,
+  "0.9": 38.0
+ },
+ "rule_regret_by_udc": {
+  "0.8": 21.1,
+  "1.0": 11.9,
+  "1.2": 8.9
+ },
+ "K2_Kp_ratio_median": {
+  "Raw gains": 8.69,
+  "\u03c4e-normalised": 60.95,
+  "Ts-normalised": 1.66
+ },
+ "K2_ts_spearman_median": 0.8523128078201956,
+ "K2_ts_spearman_min_cond": 0.019206880172004316,
+ "K2_ts_spearman_by_ref": {
+  "dynamic": 0.93,
+  "ramp": 0.88,
+  "step": 0.79
+ },
+ "K3_regret_median": 13.909820455202983,
+ "K3_regret_by_ref": {
+  "dynamic": 6.0,
+  "ramp": 318.2,
+  "step": 5.7
+ },
+ "K3_share_gt20": 43.82716049382716,
+ "corr_log_vmargin_log_rule_regret": -0.18428463358477554
+}

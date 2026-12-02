@@ -1,0 +1,840 @@
+=====PAGE 1
+MTPA Fitting and Torque Estimation Technique 
+Based on a New Flux-Linkage Model for Interior 
+Permanent Magnet Synchronous Machines 
+ 
+Yu Miao, Student Member, IEEE, Matthias Preindl, Member, IEEE, Hao Ge, Student Member, IEEE,  
+Bing Cheng, Member, IEEE, and Ali Emadi, Fellow, IEEE 
+Electrical and Computer Engineering Department, Faculty of Engineering, McMaster University, Hamilton, ON, Canada 
+E-mail: emadi@mcmaster.ca.  
+ 
+Abstract—Due to the nonlinearity of the flux-linkage profiles of 
+the interior permanent magnet synchronous machine (IPMSM), 
+the conventional motor model cannot be used for both maximum 
+torque per ampere (MTPA) control and torque estimation. This 
+paper proposes a nonlinear flux-linkage model for IPMSM with 
+eight coefficients to fit the real d-axis flux-linkage, q-axis flux-
+linkage, MTPA, and torque. The corresponding torque equation 
+and MTPA condition are presented. The factors in the proposed 
+model can be obtained by solving an optimization problem with 
+the limited information from the machine instead of the 
+measurement throughout the map. The comparison of the 
+characteristics between the proposed algorithm and FEA data is 
+illustrated. 
+ 
+I. INTRODUCTION 
+Interior permanent magnet synchronous machines 
+(IPMSMs) have many advantages, such as small volume, 
+light weight, low loss, high efficiency, high torque and power 
+density, fast dynamic performance, etc. They have been 
+widely used for high performance drive systems, which 
+require quick response and wide speed range [1].  
+The performance of IPMSM strongly depends on the 
+control schemes of the current vector, because selecting 
+different current vectors leads  to different torque/power. 
+According to the ch aracteristic of IPMSM on the iso-torque 
+locus, a current vector can be found with the minimum phase 
+current, which is the maximum torque per ampere (MTPA) 
+control.  
+In [2] –[4], this algorithm is well explained by using the 
+conventional motor model, which considers all the parameters 
+of the machine, such as the d-ax is and q-axis inductances, as 
+constants. In this case, the optimal current reference can be 
+obtained by making the derivative of the torque with respect 
+to the current zero. However, the method based on the 
+constant parameters in the conventional IPM motor model is 
+not appropriate for the real machines because  the d-axis and 
+q-axis flux-linkage profiles are nonlinear. In practical 
+applications, the development of the MTPA locus should 
+consider the nonlinear flux-linkage profile, which is obtained 
+from the finite element analysis (FEA) or experimental 
+results.      
+In [5], MATLAB optimization toolbox is used to find the 
+optimal current reference based on the FEA simulation results 
+of an IPM motor. Interpolation helps this strategy obtain the 
+best control commands beyond  the avalible data from the 
+FEA tool. But, if the machine is produced by a manufacturer, 
+its geometry and other information might be unavailable for 
+FEA simulations.  
+    In [6], the conventional IPM motor model is used to decipt 
+the nonlinearity of the flux-linkage without the machine’s 
+structure known. With the help of the measured results, a 
+method to find the permanent-magnet flux-linkage and the d-
+axis and q-axis inductances at different currents under certain 
+speed is proposed, which can offer the desired reference and 
+fit the flux profile. Although experiments can be done to 
+quickly search for the optimal cu rrent reference to minimize 
+the copper loss of the motor, the estimation of the torque is 
+still time-consuming due to the flux-likage measurement 
+throughout the operating map.  In addition, storage and 
+manipulation of these off-line data cause another concern for 
+engineers. A look-up-table needs to be established to store the 
+nonlinear flux-linkage. The size of the LUT is limited due to 
+trypical microcontroller memory constraints. This limits the 
+acuracy of the stored torque maps.  
+In [7], the local linearization technique is proposed to fit 
+the MTPA and torque by using the conventional motor model 
+with data at certain operating points. Moore-Penrose 
+pseudoinverse of matrix is us ed to solve the problem with 
+minimum least-square errors. However, this algorithm can 
+only be applied to the mach ines with small saturation. 
+Because the nonlinear flux-likage leads to the nonlinearity of 
+the inductances, a function with respect to the current can be 
+established to capture the characteritic of the self and mutual 
+inductances.  
+In [8], a model for the estimation of the inductances is 
+proposed. However, it is too complicated for the derivation of 
+the MTPA condition and torque estimation. Furthermore, this 
+algorithm is based on the fitted inductance instead of the flux-
+linkage; therefore, it is indire ct for the torque identification. 
+The self-tuning MTPA strategy based on the online 
+estimation of the motor’s parameters is proposed in [9]; but, 
+the cross-coupling effect is not considered. 
+In this paper, a new flux-linka ge model is proposed to fit 
+the nonlinear flux-linkage pr ofiles so as to charaterize MTPA 
+and estimate the torque by usin g the limited information of 
+the machine. The simplicity of the proposed flux-linkage 
+978-1-5090-0403-4/16/$31.00 ©2016 IEEE
+=====PAGE 2
+model results in the feasibility of the real-time 
+implementation of the corresponding MTPA control and the 
+torque estimation. The matching comparison between MTPA 
+and electromagnetic torque b ased on the FEA data and the 
+proposed model has been done in simulations. 
+ 
+II. IPMSM MODEL AND MTPA CONTROL 
+With the help of the application of the Clark and Park 
+transformation, IPMSM can be described in dq coordinates in 
+order to be controlled as a DC machine. The conventional 
+IPM motor model is shown in equations (1)-(3) [2].  
+ 
+  
+0
+0 0
+dd d pm
+qqq
+iL
+L i
+/g47/g170/g186 /g170 /g186 /g47/g170/g186 /g170/g186/g32/g14/g171/g187 /g171 /g187 /g171/g187 /g171/g187/g47 /g172/g188/g172/g188/g172/g188 /g172 /g188   (1) 
+ 
+   
+0 0
+0 0
+dd d q
+se
+qqq d
+vi dRvi dt /g90/g47 /g16/g47/g170/g186 /g170 /g186 /g170/g186 /g170/g186/g32/g14 /g14/g171/g187 /g171 /g187 /g171/g187 /g171/g187/g47 /g47/g172/g188/g172/g188/g172/g188 /g172 /g188   (2) 
+ 
+  
+2
+3 ()2
+31 cos ( ) sin 222
+ep m q d q d q
+pm a q d a
+PTi L L i i
+P IL L I /g69/g69
+/g170/g186/g32/g47 /g14 /g16/g172/g188
+/g170/g186/g32/g47 /g14 /g16/g171/g187/g172/g188   (3) 
+ 
+where, Λd, Λq, L d, L q, i d, i q, v d, vq are the d-axis and q-axis 
+flux-linkages, self inductances, currents, and voltages, 
+respetively; Λpm is the permanent-magnet flux-linkage; R s is 
+the stator resistance; ωe is the electrical speed; T e is the 
+electromagnetic torque and β is the excitation angle between 
+the q-axis and the phase current vector. 
+The copper-loss-minimization control can be achieved by 
+making the derivative of the electromagnetic torque (3) with 
+respect to the excitation angle be zero [3].  
+ 
+  
+/g11/g12 /g11/g12
+2
+2
+2
+2 4
+pm pm
+dq
+qd qd
+ii
+LL LL
+/g47/g47/g32/g16 /g14
+/g16 /g16
+  (4) 
+ 
+Nevertheless, the flux-linkage of IPM machine is the 
+nonlinear function of the d-axis and q-axis currents as shown 
+in Fig. 1. Thus, the MTPA control for the practical use should 
+be built as an optimization problem as expressed in (5) [5]. 
+minimize 22dqii /g14  
+subject to /g11/g123 02ed q q dTP i i/g16/g47 /g16 /g47 /g32                                (5) 
+              
+22 2
+dq a mii I/g14/g100  
+                 /g11/g12 /g11/g12
+22 2
+sd e q sq e d a mRi Ri V/g90/g90/g16/g47 /g14 /g14/g47 /g100  
+where I am and V am are the maximum phase current and 
+maximum phase voltage. MATLAB optimization toolbox is 
+used to solve the problem. The resultant MTPA locus is 
+shown as a solid black curve in Fig. 2. 
+ 
+III. MTPA FITTING AND TORQUE ESTIMATION BASED ON 
+CONVENTIONAL IPMSM MODEL WITH CONSTANT 
+PARAMETERS 
+In order to obtain the optimal current reference in (5), the 
+flux-linkage throughout the operating map is needed. 
+However, this method requires the details of the machine, 
+which may be unavailable or a large amount of the repetitive 
+experiments is not feasible. In fact, if a set of constant 
+parameters can be found for an IPM machine to make the 
+known motor model have the key traits as the real machine 
+does, the model with the appropriate approximation still can 
+be used to provide good MTPA control and mediocre torque 
+estimation in a simpler way. 
+The optimization problem shown in (6) is established for 
+such purpose by using the conventinal IPM motor model. A 
+set of constant d-axis inductance, q-axis inductance, and the 
+permanent-magnet flux-linkage can be found to fit the MTPA 
+in (4) and torque in (3).  On ly the data at two operating points 
+are involved to solve (6). On e is at the intersection of the 
+maximum current circle and MTPA with nonlinear flux-
+linkage profiles considered in (5). The other one is located 
+where the current circle, whose radius is half of the maximum 
+current, and MTPA in (5) meet.  
+minimize: 
+/g11/g12 /g11/g12 /g11/g12 /g11/g12
+2222
+dr drc qr qrc dh dhc qh qhc/g47/g16 /g47 /g14 /g47/g16 /g47 /g14 /g47/g16 /g47 /g14 /g47/g16 /g47  
+subject to /g11/g123 02er qr pm d q drTP i L L i /g170/g186/g16/g47 /g14 /g16 /g32/g172/g188 ,                   (6) 
+/g11/g12 /g11/g12
+22 0pm dr q d qr driL L i i/g47/g14 /g16 /g16 /g32 . 
+-80
+-60
+-40
+-20
+0
+0
+20
+40
+60
+80
+0
+0.02
+0.04
+0.06
+0.08
+Id (A)Iq (A)
+D-axis flux-linkage (Wb)
+ 
+-80
+-60
+-40
+-20
+0
+0
+20
+40
+60
+80
+0
+0.05
+0.1
+Id (A)Iq (A)
+Q-axis flux-linkage (Wb)
+ 
+Fig. 1.  D- and q-axis flux-linkage profiles based on the FEA results. 
+=====PAGE 3
+ 
+where T er, i dr, i qr, Λdr and Λqr are the real torque, d-axis 
+current, q-axis current, d-axis flux-linkage and q-axis flux-
+linkage at the rated operating point; i dh, i qh, Λdh and Λqh are 
+the real torque, d-axis curren t, q-axis current, d-axis flux-
+linkage and q-axis flux-linkage  at the intersection of MTPA 
+control in (5) and the current circle whose amplitude is half of 
+the current constraint; Λdxc and Λqxc are the calculated d-axis 
+and q-axis flux-linkages base d on equation (1) at different 
+point ‘x’. 
+The MTPA and torque estimation generated by the 
+conventional IPM motor model with constant fitted 
+parameters are plotted in Fig. 2. Even though the MTPA loci 
+fit each other well, the mismatch between the identified 
+torque in (3) with the invarient permanent-magnet flux-
+linkage and inductances and the one based on the FEA data is 
+too much because of the machine’s nonlinearity as shown in 
+Fig. 3. With constant parameters, the conventional motor 
+model is unable to accommodate itself to the real motor 
+unless the parameters in (1)- (3) are considered as the 
+functions of the current, which will bring too much 
+complexity into the problem and it is not a direct way to 
+correct the mismatch of the torque identification. 
+ 
+IV. MTPA FITTING AND TORQUE ESTIMATION BASED ON 
+A NEW FLUX-LINKAGE MODEL WITH CONSTANT 
+PARAMETERS 
+Considering the saturation and cross-coupling effects on 
+the flux-linkage profiles of an IPM motor, a new flux-linkage 
+model is proposed as shown in (7).  
+ 
+  2dd dq q
+qq
+i
+ii ii
+/g47/g167/g183 /g167 /g183 /g32/g14 /g14/g168/g184 /g168 /g184/g47/g169/g185 /g169 /g185 K+L G H   (7) 
+ 
+where 0
+pm/g47/g167/g183/g32 /g168/g184/g169/g185K , dd qqd qLMML/g167/g183/g32 /g168/g184/g169/g185L , 13cc/g167/g183/g32 /g168/g184/g169/g185G , 20c/g167/g183/g32 /g168/g184/g169/g185H ; 
+Mdq and Mqd are virtual d-axis and q-axis mutual inductances; 
+c1, c 2 and c 3 are constant coefficients. All the parameters in 
+matrices K, L, G and H are constants.  
+    Compared to the conventional flux-linkage model in (1), 
+model (7) has matrices L and G designed for the description 
+of the influnces which the d-axis current has on the gneration 
+of the q-axis flux-linkage and the q-axis current has on the 
+production of the d-axis flux-linkage. As shown in Fig. 1, the 
+q-axis flux-linkage saturates more easily than the d-axis flux-
+linkage does when bigger current is applied to the motor. 
+Matrix H is designed for this purpose. 
+The corresponding torque expression can be obtained by 
+substituting the flux-linkages in (7) into the torque equation 
+in the flux-linkage form as shown in (5).  
+ 
+  
+/g11/g12 /g11/g12
+/g11/g12
+2
+12
+22 2
+3
+3
+2
+d q dq dq
+e
+pm d q dq q qd d
+L L ii c c ii
+TP
+ci i M i M i
+/g170/g186 /g16/g14 /g16
+/g171/g187/g32
+/g171/g187/g14/g47 /g16 /g14 /g16/g172/g188
+  (8) 
+ 
+Making the derivative of the torque equation (8) with respect 
+to the excitation angle to be zero results in the MTPA 
+condition as shown in (9).  
+-70 -60 -50 -40 -30 -20 -10 00
+10
+20
+30
+40
+50
+60
+70
+Id (A)
+Iq (A)
+ 
+ 
+MTPA with nonlinear flux-linkage profiles
+Te=10Nm with nonlinear flux-linkage profiles
+Te=20Nm with nonlinear flux-linkage profiles
+Te=30Nm with nonlinear flux-linkage profiles
+Te=40.85Nm with nonlinear flux-linkage profiles
+Current limit circle
+MTPA by conventional IPMSM model
+Te=10Nm by conventional IPMSM model
+Te=20Nm by conventional IPMSM model
+Te=30Nm by conventional IPMSM model
+Te=40.85Nm by conventional IPMSM model
+ 
+Fig. 2.  Characteristic comparison between the conventional motor 
+model and FEA data. 
+-70 -60 -50 -40 -30 -20 -10 0
+0
+0.02
+0.04
+0.06
+0.08
+Id (A)
+D-axis flux-likage (Wb)
+ 
+ 
+D-axis flux-linkage at Iq=20A
+D-axis flux-linkage at Iq=40A
+D-axis flux-linkage at Iq=60A
+Fitted d-axis flux-linkage by conventional IPMSM model
+ 
+0 10 20 30 40 50 60 700
+0.02
+0.04
+0.06
+0.08
+0.1
+Iq (A)
+Q-axis flux-likage (Wb)
+ 
+ 
+Q-axis flux-likage at Id=-20A
+Q-axis flux-likage at Id=-40A
+Q-axis flux-likage at Id=-60A
+Fitted q-axis flux-linkage by conventional IPMSM model
+ 
+Fig. 3.  D-axis and q-axis flux-linkage fittings with the conventional 
+motor model. 
+=====PAGE 4
+ 
+  
+/g11/g12
+/g11/g12
+/g11/g12 /g11/g12
+32
+31 2
+2
+3
+32
+21
+2
+22
+0
+dd q q d
+pm dq qd q q d
+qq d q
+ci L L c c i i
+MM ic i i
+cc i LL i
+/g170/g186/g16/g14 /g16 /g14 /g16 /g14/g172/g188
+/g170/g186/g47/g14 /g14 /g14 /g14/g172/g188
+/g16/g14 /g16 /g32
+  (9) 
+ 
+The solutions to this cubic equation [10] for the optimal d-
+axis current reference are shown in (10).  
+ 
+1
+1
+3
+d
+Zib S aS/g167/g183/g32/g16 /g14 /g14/g168/g184/g169/g185 , 
+2
+11 3
+32 13
+2
+d
+iZib S a i S
+/g170/g186
+/g171/g187 /g16/g14/g171/g187/g32/g16 /g14 /g14
+/g16/g14/g171/g187
+/g171/g187/g172/g188
+,          (10) 
+3
+11 3
+32 13
+2
+d
+iZib S a i S
+/g170/g186
+/g171/g187 /g16/g16/g171/g187/g32/g16 /g14 /g14
+/g16/g16/g171/g187
+/g171/g187/g172/g188
+. 
+where,  
+/g11/g12
+/g11/g12
+/g11/g12 /g11/g12
+23
+3
+2
+32
+3
+12
+2
+3
+32
+21
+4
+2
+3
+29 2 7
+2
+22
+dq q
+pm dq qd q q
+qq d q
+OO ZS
+Ob a c
+Z b abc a d
+ac
+bL L cc i
+cM M i c i
+dc c i L L i
+/g173 /g14/g16/g176 /g32/g176
+/g176 /g32/g16/g176
+/g176 /g32/g16 /g14/g176/g174 /g32/g16/g176
+/g32/g16 /g14 /g16/g176
+/g176 /g32/g47 /g14 /g14 /g14/g176
+/g176 /g32/g16 /g14/g16/g176/g175
+ . 
+Different sets of the coefficients lead to different roots. A 
+simple way to identify which one is the desired reference is to 
+substitute iq=0A into id1, id2 and id3 listed in (10). In this case, 
+the d-axis current reference is supposed to be zero in 
+accordance with both the MTPA condition and the proposed 
+flux-linkage model. For example, using the fitted constants in 
+model (7) i d2=0A when q-axis current is zero. Then, the 
+optimal d-axis current can always be derived by substituting 
+different q-axis currents into the root i d2 according to a set of 
+the fitted parameters. 
+The top of Fig. 4 shows an IPM motor’s operating range . 
+Its maximum speed is 9000 rpm. The red curve is the MTPA 
+locus calculated with the FEA data. On the left of the red 
+curve, MTPA control can be applied. On the right, the flux-
+weakening control is dominant, where the current reference is 
+found at the intersection of the voltage ellipse and the iso-
+torque locus.  
+In order to obtain the coefficients listed in (7), the 
+necessary information should be involved. As shown in Fig. 
+4, the flux- linkage data at points ‘R’, ‘A’, ‘B’, ‘C’, ‘D’, ‘E’, 
+‘F’, torque information and MTPA fitting condition at point 
+‘R’ are selected. Points ‘R’, ‘C’ and ‘E’ are on the current 
+limit circle. Point ‘A’ is at the intersection of nonlinear 
+MTPA and the current circle with the radius of 3/4 of the 
+current constraint. Points ‘B’, ‘D’ and ‘F’ are on the current 
+circle with half of the maximum phase current. The limited 
+selections are responsible for th e flux-linkage mapping, the 
+determination of the slope of the hyperbola curve for MTPA 
+and torque estimation. Solving the optimization problem as 
+shown in (11) leads to the completion of the proposed 
+algorithm.  
+ 
+minimize: 
+/g11/g12
+/g11/g12
+/g11/g12
+/g11/g12 /g11/g12
+6 2
+1
+32
+31 2
+2
+3
+32
+21
+2
+22
+i dqi dqim
+i
+dh d q q dh
+hp m d q q d q h q h d h
+qh q d qh
+w
+ci L L c c i i
+wM M i c i i
+cc i LL i
+/g32
+/g47/g16 /g47
+/g173/g189 /g170/g186/g16/g14/g16 /g14 /g16/g172/g188/g176/g176/g176/g176 /g170/g186/g14/g14 /g47 /g14 /g14 /g14/g174/g190 /g172/g188/g176/g176
+/g14/g16 /g14 /g16/g176/g176/g175/g191
+/g166
+      (11) 
+subject to  
+/g11/g12 /g11/g12
+/g11/g12
+2
+12
+22 2
+3
+3 02 d q dr qr dr qrer pm dr qr dq qr qd drL L ii c c iiTP ci i M i M i/g170/g186 /g16/g14 /g16/g171/g187/g16/g32 /g171/g187/g14/g47 /g16 /g14 /g16/g172/g188 , 
+0 1000 2000 3000 4000 5000 6000 7000 8000 90000
+5
+10
+15
+20
+25
+30
+35
+40
+45
+Rotor speed (rpm)
+Torque (Nm)
+ 
+-70 -60 -50 -40 -30 -20 -10 00
+10
+20
+30
+40
+50
+60
+70
+Id (A)
+Iq (A)
+
+
+MTPA with nonlinear flux-linkage profiles
+Current limit circle
+Current circle with 3/4 of maximum current
+Current circle with half of maximum current
+Voltage limit ellipse with nonlinear flux-linkage profiles at 9000rpm
+Voltage limit ellipse with nonlinear flux-linkage profiles at 6000rpm
+R
+A
+B
+C
+D
+E
+F
+I am
+0.75I am
+0.5I am
+ 
+Fig. 4.  Selection of operating points for parameters’ fitting. 
+R 
+A 
+B 
+C 
+D 
+E 
+F Flux-weakening MTPA 
+=====PAGE 5
+/g11/g12
+32
+31 2 2dr d q qr drci L L c c i i/g170/g186/g16/g14/g16 /g14 /g16 /g14/g172/g188  
+/g11/g12
+2
+322pm dq qd qr qr drMM i c i i/g170/g186/g47/g14 /g14 /g14/g172/g188  
+/g11/g12 /g11/g12
+32
+21 0qr q d qrcc i LL i/g14/g16 /g14 /g16 /g32 ,
+1() 0dr pm d dr dq qr dr qrLi M i c i i/g47/g16 /g47 /g14 /g14 /g14 /g32 , 
+2
+23() 0qr q qr qr qd dr dr qrLi ci M i ci i/g47/g16 /g14 /g14 /g14 /g32 . 
+where,  
+/g11/g12
+6 2
+1
+i dqi dqim
+i
+w
+/g32
+/g47/g16 /g47 /g32/g166  
+/g11/g12 /g11/g12 /g11/g12
+222
+da da dam qa qa qam db db dbmwww/g47/g16 /g47 /g14 /g47/g16 /g47 /g14 /g47/g16 /g47  
+/g11/g12 /g11/g12 /g11/g12
+22 2
+qb qb qbm dc dc dcm qc qc qcmwww/g14 /g47 /g16/g47 /g14 /g47 /g16/g47 /g14 /g47 /g16/g47  
+/g11/g12 /g11/g12 /g11/g12
+222
+dd dd ddm qd qd qdm de de demwww/g14 /g47 /g16/g47 /g14 /g47 /g16/g47 /g14 /g47 /g16/g47  
+/g11/g12 /g11/g12 /g11/g12
+222
+qe qe qem df df dfm qf qf qfmwww/g14 /g47 /g16/g47 /g14 /g47 /g16/g47 /g14 /g47 /g16/g47 . 
+wx is the weight for the corresponding term; Λdx, Λqx, Λdxm, 
+Λqxm are the real d-axis and q-axis flux-linkages, the d-axis 
+and q-axis flux-linkages calc ulated by the proposed model at 
+point ‘x’; Ter, idr, iqr, Λdr and Λqr are the real torque, d-axis and 
+q-axis currents, d-axis and q-axis flux-linkages at point ‘R’; 
+Teh, idh, iqh, Λdh and Λqh are the real torque, d-axis and q-axis 
+currents, d-axis and q-axis flux-linkages at point ‘B’ in Fig. 4.  
+In general, the constraints of the optimization problem are 
+the torque, MTPA condition, and flux-linkage matching at the 
+rated operating point. The optimization object is to minimize 
+the sum of the weighted MTPA condition at half of the 
+maximum current and the squared errors between the real 
+flux-linkage  and the flux-linkage calculated by the proposed 
+model with different weights at the other six points. Eight 
+constant coefficients in (7) can be derived by solving the 
+optimization problem (11) through ‘fmincon’ in MATLAB . 
+Substituting the resultant constants into (8) and (10) offers the 
+torque estimation and real-time MTPA control, respectively. 
+ 
+V. SIMULATION RESULTS 
+In simulation, the IPM motor’s  pole pair is 5, the stator 
+resister is 0.078Ω  at 100ºC, I phase_peak=70A, and U dc=300V. 
+The flux-linkage profile is obtained from the FEA 
+simulations. The fitting results are listed in Table I. 
+TABLE I 
+COEFFICIENT FITTING RESULTS 
+Coefficient Value Unit 
+pm/g47  0.08 Wb 
+dL  0.0013 H 
+dqM  -1.47ൈ10-4 H 
+1c  -6.69×10-6 H/A 
+qL  0.0021 H 
+2c  -1.01×10-5 H/A 
+qdM  1.18ൈ10-4 H 
+3c  -7.24×10-7 H/A 
+ 
+Fig. 5 shows the d-axis and q-axis flux-linkages obtained 
+from the FEA data in blue and the flux-linkages calculated by 
+the proposed model with the parameters listed in Table I in 
+red. They generally match each other. 
+Fig. 6 compares the characteri stics of an IPM machine 
+between the proposed model and the FEA data. Even though 
+there is some mismatch between the two MTPA curves, Fig. 
+7 shows that the mismatch does not introduce much more 
+copper loss for the machine.  
+    By using the current references on the MTPA in (5), it 
+describes the comparison betwee n the two types of torque 
+estimations in Section III and Section IV as shown in Fig. 8. 
+The real torque is plotted in  black, the torque estimation 
+based on the proposed flux-linkage model is in red, and the 
+torque identification based on the conventional IPMSM 
+model is in blue. For other points, the accuracy improvement 
+of the torque estimation can easily be seen from the 
+comparison between Fig. 2 and Fig. 6. 
+ 
+VI. CONCLUSION 
+    A new flux-linkage model for IPMSM with constant 
+coefficients is proposed. By us ing the flux-linkage data, 
+MTPA condition, and torque information at specific seven 
+points, the MTPA and torque fitting can be accomplished.  
+Simulation results indicate the algorithm works well. 
+Compared to the conventional motor model with constant 
+parameters, the proposed flux-linkage model can offer better 
+torque estimation. Besides, the simplicity of the flux-linkage 
+-70 -60 -50 -40 -30 -20 -10 0-0.01
+0
+0.01
+0.02
+0.03
+0.04
+0.05
+0.06
+0.07
+Id (A)
+D-axis flux-likage (Wb)
+ 
+ 
+D-axis flux-linkage at Iq=20A
+D-axis flux-linkage at Iq=40A
+D-axis flux-linkage at Iq=60A
+Fitted d-axis flux-linkage at Iq=20A
+Fitted d-axis flux-linkage at Iq=40A
+Fitted d-axis flux-linkage at Iq=60A
+ 
+0 10 20 30 40 50 60 70
+0
+0.02
+0.04
+0.06
+0.08
+Iq (A)
+Q-axis flux-likage (Wb)
+ 
+ 
+Q-axis flux-likage at Id=-20A
+Q-axis flux-likage at Id=-40A
+Q-axis flux-likage at Id=-60A
+Fitted q-axis flux-linkage at Id=-20A
+Fitted q-axis flux-linkage at Id=-40A
+Fitted q-axis flux-linkage at Id=-60A
+ 
+Fig. 5.  D-axis and q-axis flux-linkage fittings with the proposed model. 
+=====PAGE 6
+model enables the implementation of the corresponding 
+MTPA control and torque estimation in real time. The 
+experimental validation will be done for future work.  
+ 
+ACKNOWLEDGMENT 
+    This research was undertak en, in part, thanks to funding 
+from the Canada Excellence Research Chairs Program. 
+ 
+REFERENCES 
+[1] J. Li and X. Cheng, “The development trend of PM synchronous 
+machine,” Explos.-Proof Electr. Mach. , vol. 44, no. 5, pp. 1 –4, Sep. 
+2009. 
+[2] T. M. Jahns, G. B. Kliman, and T. W. Neumann, “Interior permanent-
+magnet synchronous motors for adjustable-speed d rives,” IEEE Trans. 
+Ind. Appl., vol. IA-22, no. 4, pp. 738–747, Jul. 1986. 
+[3] S. Morimoto, Y. Takeda, T. Hirasa, and K. Taniguchi, “Expansion of 
+operating limits for permanent magnet motor by current vector control 
+considering inverter capacity,” IEEE Trans. Ind. Appl. , vol. 26, no. 5, 
+pp. 866–871, Oct. 1990. 
+[4] S. Morimoto, K. Hatanaka, Y. Tong, Y. Takeda, and T. Hirasa, “Servo 
+drive system and control characteristics of salient pole permanent 
+magnet synchronous motor,” IEEE Trans. Ind. Appl., vol. 29, no. 2, pp. 
+338–343, Apr. 1993. 
+[5] H. Ge, B. Bilgin, and A. Emadi, “Global l oss minimization control of 
+PMSM considering cross- coupling and saturation,” in Proc. IEEE 
+Energy Conversion Congress and Exposition , Montreal, QC, Sept.  
+2015, pp. 6139–6144. 
+[6] B. Cheng and T. R. Tesch, “Torque feedforward control technique for 
+permanent-magnet synchronous m otors,” IEEE Trans. Ind. Electron. , 
+vol. 57, no. 3, pp. 969–974, Mar. 2010. 
+[7] M. Preindl and S. Bolognani, “Optimal state reference computation 
+with constrained MTPA criterion for PM motor d rives,” IEEE Trans. 
+Power Electron., vol. 30, no. 8, pp. 4524–4535, Aug. 2015. 
+[8] R. Ni, D. Xu, G. Wang, L. Ding, G. Zhang, and L. Qu, “Maximum 
+efficiency per ampere control of permanent-magnet synchronous 
+machines,” IEEE Trans. Ind. Electron. , vol. 62, no. 4, pp. 2135 –2143, 
+Apr. 2015. 
+ [9] Y. A.- R. I. Mohamed and T. K. Lee, “Adaptive self-tuning MTPA 
+vector controller for IPMSM drive s ystem,” IEEE Trans. Energy 
+Convers., vol. 21, no. 3, pp. 636–644, Sept. 2006. 
+ [10] W. H. Press, Ed., Numerical Recipes in C: The Art of Scientific 
+Computing, 2nd ed. Cambridge ; New York: C ambridge University 
+Press, 1992, pp. 183–185. 
+ 
+ 
+ 
+ 
+0 10 20 30 40 50 60 700
+5
+10
+15
+20
+25
+30
+35
+40
+45
+Phase current (A)
+Torque (Nm)
+ 
+ 
+Torque with FEA data
+Torque estimation based on proposed model
+Torque estimation based on conventional model
+ 
+Fig. 8.  Torque curves along MTPA with nonlinear flux-linkage profiles. 
+-70 -60 -50 -40 -30 -20 -10 00
+10
+20
+30
+40
+50
+60
+70
+Id (A)
+Iq (A)
+ 
+ 
+MTPA with nonlinear flux-linkage profiles
+Current limit circle
+Fitted MTPA
+Te=10Nm with nonlinear flux-linkage profiles
+Te=20Nm with nonlinear flux-linkage profiles
+Te=30Nm with nonlinear flux-linkage profiles
+Te=40.85Nm with nonlinear flux-linkage profiles
+Te=10Nm based on fitted torque equation
+Te=20Nm based on fitted torque equation
+Te=30Nm based on fitted torque equation
+Te=40.85Nm based on fitted torque equation
+ 
+Fig. 6.  Characteristic comparison between the proposed model and FEA 
+data. 
+0 5 10 15 20 25 30 35 400
+100
+200
+300
+400
+500
+600
+700
+Torque (Nm)
+Copper loss (W)
+ 
+ 
+Copper loss under MTPA control with nonlin ear flux-linkage profiles
+Copper loss under fitted MTPA control
+Copper loss under Id=0 control
+ 
+Fig. 7.  Copper losses under different control strategies. 

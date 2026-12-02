@@ -1,0 +1,14 @@
+[BLY171D] source GPs fitted t=65s
+[BLY171D] done t=90s
+[Estun400W] source GPs fitted t=143s
+[Estun400W] done t=167s
+[CEITEC] source GPs fitted t=212s
+[CEITEC] done t=235s
+[McMaster12kW] source GPs fitted t=288s
+[McMaster12kW] done t=312s
+[Prius2004] source GPs fitted t=362s
+[Prius2004] done t=386s
+[GEM-IPM] source GPs fitted t=446s
+[GEM-IPM] done t=470s
+total 469.8722679615021
+EXIT 0

@@ -1,0 +1,109 @@
+{
+ "peak_cv_max": 0.8157475062607904,
+ "iae_cv_min": 0.6000436674807986,
+ "diverged_pct_by_motor": {
+  "BLY171D": 0.0,
+  "Estun400W": 0.0,
+  "CEITEC": 0.0,
+  "McMaster12kW": 0.0,
+  "Prius2004": 0.0,
+  "GEM-IPM": 0.0
+ },
+ "similarity_summary": [
+  {
+   "space": "raw",
+   "spearman_mean": 0.55,
+   "spearman_min": -0.035,
+   "spearman_max": 0.903,
+   "rmse_z_mean": 0.962,
+   "rmse_z_min": 0.583,
+   "rmse_z_max": 1.417,
+   "rmse_log_mean": 0.43,
+   "rmse_log_min": 0.212,
+   "rmse_log_max": 0.664,
+   "transfer_regret_log10_mean": 0.292,
+   "transfer_regret_log10_min": 0.0,
+   "transfer_regret_log10_max": 0.881
+  },
+  {
+   "space": "M3",
+   "spearman_mean": 0.787,
+   "spearman_min": 0.487,
+   "spearman_max": 0.985,
+   "rmse_z_mean": 0.623,
+   "rmse_z_min": 0.239,
+   "rmse_z_max": 1.059,
+   "rmse_log_mean": 0.313,
+   "rmse_log_min": 0.105,
+   "rmse_log_max": 0.51,
+   "transfer_regret_log10_mean": 0.041,
+   "transfer_regret_log10_min": 0.0,
+   "transfer_regret_log10_max": 0.154
+  },
+  {
+   "space": "M4",
+   "spearman_mean": 0.23,
+   "spearman_min": -0.504,
+   "spearman_max": 0.936,
+   "rmse_z_mean": 1.186,
+   "rmse_z_min": 0.28,
+   "rmse_z_max": 1.741,
+   "rmse_log_mean": 0.527,
+   "rmse_log_min": 0.122,
+   "rmse_log_max": 0.812,
+   "transfer_regret_log10_mean": 0.465,
+   "transfer_regret_log10_min": 0.013,
+   "transfer_regret_log10_max": 0.978
+  },
+  {
+   "space": "M5",
+   "spearman_mean": 0.795,
+   "spearman_min": 0.574,
+   "spearman_max": 0.982,
+   "rmse_z_mean": 0.628,
+   "rmse_z_min": 0.328,
+   "rmse_z_max": 1.032,
+   "rmse_log_mean": 0.315,
+   "rmse_log_min": 0.123,
+   "rmse_log_max": 0.512,
+   "transfer_regret_log10_mean": 0.026,
+   "transfer_regret_log10_min": 0.0,
+   "transfer_regret_log10_max": 0.138
+  }
+ ],
+ "optimum_spread": [
+  {
+   "space": "raw",
+   "lx_std": 0.353,
+   "ly_std": 0.56,
+   "lx_range": 0.882,
+   "ly_range": 1.527
+  },
+  {
+   "space": "M3",
+   "lx_std": 0.071,
+   "ly_std": 0.532,
+   "lx_range": 0.13,
+   "ly_range": 1.2
+  },
+  {
+   "space": "M4",
+   "lx_std": 0.68,
+   "ly_std": 1.292,
+   "lx_range": 1.72,
+   "ly_range": 3.134
+  },
+  {
+   "space": "M5",
+   "lx_std": 0.071,
+   "ly_std": 0.419,
+   "lx_range": 0.13,
+   "ly_range": 1.14
+  }
+ ],
+ "corr_log_tau_vs_log_aM4": 0.9899338471647143,
+ "corr_log_tau_vs_log_kpM5": 0.03811341972722885,
+ "corr_log_L_vs_log_Kp_raw": 0.9848070167023143,
+ "corr_log_voltmargin_vs_log_best_iae_q": -0.8989964671389907,
+ "corr_log_tauTs_vs_log_zero_ratio": 0.9674882020177529
+}

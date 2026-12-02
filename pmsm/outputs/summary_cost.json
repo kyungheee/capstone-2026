@@ -1,0 +1,12 @@
+{
+ "(a) runs chosen at random": {
+  "gp_only": 50,
+  "transfer": 5,
+  "saving_pct": 90.0
+ },
+ "(b) runs chosen by sequential BO": {
+  "gp_only": 20,
+  "transfer": 5,
+  "saving_pct": 75.0
+ }
+}
